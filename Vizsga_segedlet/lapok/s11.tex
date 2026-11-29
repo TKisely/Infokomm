@@ -1,0 +1,257 @@
+% 11. téma segédlet: műsorszórás (szuperheterodin vevő, FM-sztereó, digitális TV)
+% Források: Kidolgozott_feladatok/lapok/t11.tex, Felkeszito_vizsga/temak/t11.tex, gyakorlati tankönyv 2. szakasz 7. és 8. fejezet (10., 11. gyakorlat),
+% nagy tankönyv 11. fejezet (370-398. oldal), ALL-IN aiD_9_15 és 5-ösöm 24. oldal (24...36 MHz), ALL-IN 2020.06.02. Q2.
+
+\begin{oldal}{11}{műsorszórás (szupervevő, FM-sztereó, digitális TV)}{1}{mennyiségek és képletek}
+
+\begin{resz}{Melyik frekvencia? Ebben a témában legalább tíz keveredik}
+\begin{jeltabla}
+\jm{$f_v$}{vett (vivő)frekvencia}{a venni kívánt adó frekvenciája, például 88,3~MHz. Erre hangolunk.}{Hz}
+\jm{$f_{KF}$ ($F_{KF}$)}{középfrekvencia}{a vevőben rögzített frekvencia, amire minden adót átkeverünk. FM-nél 10,7~MHz.}{Hz}
+\jm{$f_o$ ($f_\mathrm{osc}$)}{oszcillátor-\-frekvencia}{a vevő helyi oszcillátora. Ezt hangoljuk, hogy $|f_o-f_v|=f_{KF}$ legyen.}{Hz}
+\jm{$f_t$}{tükörfrekvencia}{a másik frekvencia, amely ugyanazzal az oszcillátorral szintén $f_{KF}$-et ad. Ezt a bemeneti szűrőnek kell elnyomnia.}{Hz}
+\jm{$f_{\min}$, $f_{\max}$}{a vételi sáv széle}{például a CCIR FM-sáv 87,5 és 108~MHz.}{Hz}
+\jm{15~kHz}{hangsáv}{a mono és a sztereó hang felső határa az FM-sztereóban.}{Hz}
+\jm{19~kHz}{pilotjel}{a vevő ebből állítja elő a 38~kHz-et. Jelzi, hogy az adás sztereó.}{Hz}
+\jm{38~kHz}{segédvivő}{az $S$ jel ezen ül, AM-DSB/SC-vel. Az adó elnyomja, a vevő a pilotból duplázza.}{Hz}
+\jm{$23\ldots53$ kHz}{az $S$ helye}{a 38~kHz körüli két oldalsáv.}{Hz}
+\jm{57~kHz}{RDS}{szöveges adatok (adó neve) a pilot harmadik felharmonikusán.}{Hz}
+\jm{$L$, $R$, $M$, $S$}{bal, jobb, összeg, különbség}{$M=L+R$ a mono jel, $S=L-R$ a sztereó többlet.}{V}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{Digitális TV jelei}
+\begin{jeltabla}
+\jm{$B$}{csatornaraszter}{egy TV-csatorna sávja, kábelen és földfelszínen 8~MHz.}{Hz}
+\jm{$M_q$}{QAM pontszáma}{16, 64, 256. Egy szimbólum $\ld M_q$ bitet visz.}{1}
+\jm{$\beta$ ($\alpha$)}{lekerekítés}{a DVB-C-ben 15\,\% vagy 1/3, a feladat megadja.}{1}
+\jm{RS(204,188)}{Reed-Solomon-kód}{188 hasznos bájtból 204 bájtos csomag lesz, a hasznos rész $188/204$.}{1}
+\jm{$N$, $N_h$, $T_0$}{vivők, adatvivők, hasznos szimbólumidő}{OFDM (DVB-T): sok keskeny vivő egymás mellett, $1/T_0$ távolságra.}{1, 1, s}
+\jm{$\mathit{GI}$, $R_{FEC}$}{védőintervallum, kódarány}{a $T_0$-hoz mért védőidő (például 1/4), és a belső hibajavító kód aránya (például 3/4).}{1}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{A szupervevő egy rajzon: hol van az oszcillátor és a tükör?}
+\begin{center}\begin{tikzpicture}[x=.62cm,y=.6cm,font=\scriptsize]
+\draw[-{Stealth}] (0,0)--(21,0) node[right]{$f$};
+\draw[thick,cA] (4,0)--(4,1.6) node[above]{$f_v$};
+\draw[thick,cC] (10,0)--(10,1.6) node[above]{$f_o=f_v+f_{KF}$};
+\draw[thick,cE] (16,0)--(16,1.6) node[above]{$f_t=f_v+2f_{KF}$};
+\draw[{Stealth}-{Stealth}] (4,.6)--node[above]{$f_{KF}$}(10,.6);
+\draw[{Stealth}-{Stealth}] (10,.6)--node[above]{$f_{KF}$}(16,.6);
+\node[align=left,anchor=west] at (16.6,1) {felső keverés:\\a tükör az\\oszcillátor másik oldalán};
+\end{tikzpicture}\end{center}
+Az oszcillátor mindig $f_{KF}$-fel van a vett frekvenciától, a tükör még egyszer $f_{KF}$-fel tovább, az oszcillátorra tükrözve. Alsó keverésnél minden a másik irányba: $f_o=f_v-f_{KF}$, $f_t=|f_v-2f_{KF}|$.
+\end{resz}
+
+\begin{resz}{Képletek: mit kell fejből tudni, és mi jön belőle}
+\begin{keplettabla}
+\kp{f_o=f_v+f_{KF},\qquad f_t=f_v+2f_{KF}}{\FB}{felső keverés. A vizsgán a leggyakoribb.}
+\kp{f_o=f_v-f_{KF},\qquad f_t=|f_v-2f_{KF}|}{\FB}{alsó keverés.}
+\kp{2\cos a\cos b=\cos(a+b)+\cos(a-b)}{\FB}{a keverő szorzó: összeg- és különbségi frekvencia jön ki. Ebből jön a tükör.}
+\kp{\frac{f_{o,\max}}{f_{o,\min}}}{\LV}{hangolási arány: minél közelebb van 1-hez, annál könnyebb az oszcillátort megépíteni.}
+\kp{2f_{KF}>f_{\max}-f_{\min}}{\LV}{a tükör a vételi sávon kívül esik, a bemeneti szűrő elnyomhatja.}
+\kp{M=L+R,\qquad S=L-R}{\FB}{az FM-sztereó két jele. Vissza: $L=\frac{M+S}{2}$, $R=\frac{M-S}{2}$.}
+\kp{\text{15, 19, 38, 53, 57 kHz}}{\FB\Hj}{az FM-sztereó alapsáv frekvenciái. A feladat nem adja meg, rajzolni kell.}
+\kp{L'=\frac{M+qS}{2},\quad a_{LR}=20\lg\frac{1+q}{1-q}}{\LV}{ha az $S$ a $q$-szorosára gyengül, áthallás lesz. 6~dB: $q=0{,}5$, $a_{LR}=9{,}5$~dB.}
+\kp{R_s=\frac{B}{1+\beta},\quad v=R_s\ld M_q\cdot\frac{188}{204}}{\LV}{DVB-C: a 9. téma számolási lánca, a végén a hibajavító kód arányával.}
+\kp{N_{cs}=\left\lfloor\frac{v}{v_1}\right\rfloor}{\LV}{hány $v_1$ sebességű műsor fér el, lefelé kerekítve.}
+\kp{B\approx\frac{N}{T_0},\quad v=\frac{N_h\ld M_q}{(1+\mathit{GI})T_0}\cdot\frac{188}{204}R_{FEC}}{\LV}{DVB-T (OFDM): a vivők $1/T_0$-onként, egy szimbólum $(1+\mathit{GI})T_0$ ideig tart.}
+\kp{r_0=\frac{4h_Th_R}{\lambda}}{\FB}{a kétutas terjedés interferenciazónájának határa (6. téma), a vevő elhelyezésénél kérdezik.}
+\end{keplettabla}
+\end{resz}
+\end{oldal}
+
+\begin{oldal}{11}{műsorszórás (szupervevő, FM-sztereó, digitális TV)}{2}{feladattípusok, döntések, buktatók, fogalmak}
+
+\begin{tipusok}{Melyik feladattípus? Ismerd fel a szövegből, és így kezdj}
+\begin{tipustabla}
+\tp{„szuperheterodin”, „középfrekvencia”, „felső keverés”, „hová kell hangolni”}{oszcillátor és tükör}{Rajzold fel a frekvenciatengelyt: $f_v$, $f_o$, $f_t$. Felső keverés: $+f_{KF}$, $+2f_{KF}$.}{11B a), NT 371., 389.}
+\tp{„$f_{\min}\ldots f_{\max}$ közötti adókra”, „felső vagy alsó keverés, melyik jobb”}{hangolási tartomány}{Számold ki az oszcillátor tartományát mindkét esetben és az arányt. A kisebb arány a jobb.}{NT 372., 373.}
+\tp{„műholdvevő”, „GHz-ből GHz-be”}{keverés nagy frekvencián}{Ugyanaz, csak a KF is egy sáv.}{NT 374.}
+\tp{„rajzolja fel az FM-sztereó alapsávi képét”}{MPX spektrum}{Tengely 0\ldots60~kHz: $M$ 0\ldots15, pilot 19, $S$ 23\ldots53 (38 körül), RDS 57.}{11B c), NT 375.}
+\tp{„fütty a jobb mikrofonba”, „hol jelennek meg komponensek”}{egy hang a spektrumban}{$M$ és $S$ értéke, majd $S$ a 38~kHz két oldalán: $38\pm f$.}{NT 377., 387.}
+\tp{„az $S$ 6~dB-lel csillapodik”, „milyen következménnyel jár”}{áthallás}{$q=0{,}5$, $L'$ és $R'$ képlete, majd $20\lg\frac{1+q}{1-q}$.}{11B kieg., NT 378.}
+\tp{„DVB-C”, „8~MHz-es raszter”, „hány 1,5~Mbit/s-os csatorna”}{csatornaszám}{$R_s=B/(1+\beta)$, $v=R_s\ld M_q$, kód, osztás, lefelé kerekítés.}{11A, NT 379., 380.}
+\tp{„DVB-T”, „vivő”, „védőintervallum”, „FEC”}{OFDM bitsebesség}{Sáv: $N/T_0$. Bitsebesség: adatvivők, $\ld M_q$, $(1+\mathit{GI})T_0$, kódok.}{NT 383.}
+\tp{„a vevő túl van-e az interferenciazónán”, „650~m”}{kétutas terjedés}{$\lambda=c/f$, $r_0=4h_Th_R/\lambda$, összevetés $r$-rel.}{11B b), NT 201.}
+\end{tipustabla}
+{\scriptsize\color{keret}NT: a nagy tankönyv (Nyomtatasra mappa, „2 Nagy tankönyv” fájl) oldalszáma. 11A, 11B: a kidolgozott feladatok lapjai.\par}
+\end{tipusok}
+
+\begin{dont}{Ugyanaz a kérdés, más képlet: mi dönti el, melyik kell?}\scriptsize
+\pont
+\item \textbf{Felső vagy alsó keverés?} Ha a feladat mondja, azt kell használni. Ha kérdezi, melyik jobb: számold ki a hangolási arányt, és nézd meg, hova esik a tükör. Felső keverésnél a tükör a sáv fölé kerül, és az arány kisebb.
+\item \textbf{Hol a tükör alsó keverésnél?} $f_v-2f_{KF}$, és ha ez negatív, az abszolút értéke. Ellenőrzés: a tükör és az oszcillátor különbsége (vagy összege) is $f_{KF}$ legyen.
+\item \textbf{Mono vagy sztereó vevő?} A mono vevő 15~kHz-es aluláteresztővel csak az $M=L+R$ jelet veszi, ezért mindkét csatornát hallja. A sztereó vevő a 38~kHz-es segédvivőt a 19~kHz-es pilotból állítja elő.
+\item \textbf{DVB-C vagy DVB-T?} Kábel: egyvivős QAM, a 9. téma lánca. Földfelszíni: OFDM, sok vivő, védőintervallummal.
+\end{itemize}
+\end{dont}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A tükörfrekvencia felső keverésnél $f_v+2f_{KF}$, alsónál $|f_v-2f_{KF}|$. Az 5-ösöm egyik megoldása tükörként $f_v+f_o$-t adott, abból nem lesz KF.
+\item Az $S$ segédvivője 38~kHz és el van nyomva. A spektrumban 19~kHz-nél pilot van, 38-nál nincs vonal.
+\item 6~dB fele akkora amplitúdó ($q=0{,}5$), nem fele akkora teljesítmény.
+\item A kétutas feladatban a vevő magassága a talaj felett számít, nem a tengerszint felett. A „96~m a tengerszint felett” felesleges adat.
+\item A csatornaszámot lefelé kerekítsd: 25,7 csatornából 25 fér el.
+\end{itemize}
+\end{figyelj}
+
+\begin{hdoboz}\scriptsize
+\textbf{FM: $f_{KF}=10{,}7$~MHz}, ha nincs megadva. \textbf{CCIR-sáv: 87,5\ldots108~MHz.} \textbf{FM-sztereó: 15, 19, 38, 57~kHz.} \textbf{$c=3\cdot10^8$~m/s.} A 10. gyakorlat és a 9. előadás tanítja, a vizsgafeladat a rajzot ezek nélkül kéri.
+\end{hdoboz}
+
+\begin{resz}{Fogalmak egy mondatban}
+\begin{minipage}[t]{.495\linewidth}\scriptsize
+\fog{Szuperheterodin vevő}{minden adót egy rögzített középfrekvenciára kever, és ott erősít és szűr.}
+\fog{Keverő}{két jel szorzója, kimenetén az összeg- és a különbségi frekvencia jelenik meg.}
+\fog{Tükörfrekvencia}{az a nem kívánt frekvencia, amely az oszcillátorral szintén a KF-et adja.}
+\fog{Felső keverés}{az oszcillátor a vett frekvencia fölött jár.}
+\fog{Pilotjel}{19~kHz-es jel, a sztereó vevő ebből duplázással kapja meg a 38~kHz-es segédvivőt.}
+\fog{RDS}{az FM-adásba ültetett kis sebességű adat, például az adó neve.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}\scriptsize
+\fog{Kompatibilitás}{a sztereó adást a mono vevő is szólni hagyja, mert $M=L+R$ ott van az alapsávban.}
+\fog{DVB-C, DVB-T}{kábeles, illetve földfelszíni digitális TV-szabvány.}
+\fog{OFDM}{sok, egymásra ortogonális keskeny vivő. A többutas terjedést a védőintervallum hárítja el.}
+\fog{Egyfrekvenciás hálózat}{több adó ugyanazon a frekvencián sugároz, az OFDM ezt elviseli.}
+\fog{AM-VSB}{csonka oldalsávos AM, az analóg TV képe ezzel ment.}
+\fog{Multiplex}{több műsor egy csatornán, a DVB-ben egy 8~MHz-es sávban.}
+\end{minipage}
+\end{resz}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $f_v$ vett frekvencia, $f_o$ oszcillátorfrekvencia, $f_{KF}$ középfrekvencia, $f_t$ tükörfrekvencia, $f_{\min}$, $f_{\max}$ a sáv széle, $f$ egy hang frekvenciája, $L$, $R$ bal és jobb csatorna, $M$ összegjel, $S$ különbségi jel, $q$ az $S$ csillapítása (arány), $B$ raszter, $\beta$ lekerekítés, $M_q$ QAM pontszáma, $R_s$ jelzési sebesség, $v$ bitsebesség, $v_1$ egy műsor bitsebessége, $N_{cs}$ csatornák száma, $N$, $N_h$ vivők és adatvivők, $T_0$ hasznos szimbólumidő, $\mathit{GI}$ védőintervallum, $R_{FEC}$ kódarány, $h_T$, $h_R$ antennamagasságok, $\lambda$ hullámhossz, $r$, $r_0$ távolság és zónahatár, $c$ fénysebesség. KF: középfrekvencia.\par}
+\end{oldal}
+
+\begin{oldal}{11}{műsorszórás (szupervevő, FM-sztereó, digitális TV)}{3}{egy vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (vizsgafeladat, ALL-IN aiD\_9\_15 és 5-ösöm 24. oldal, NT 373.)}\small
+Szuperheterodin vevő 24\ldots36~MHz közötti adókra, a középfrekvencia 18~MHz. a)~Mekkora tartományt kell átfognia a helyi oszcillátornak felső, illetve alsó keverésnél? Melyik jobb és miért? b)~Alsó keverésnél hová kell hangolni az oszcillátort a 25,5~MHz-es adóhoz? c)~Hol van ekkor a tükörfrekvencia, és mi a gond vele?
+{\scriptsize\color{keret}(A szöveg az átirat alapján szerkesztett.)}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„szuperheterodin”, „középfrekvencia”, „helyi oszcillátor”, „keverés”, „tükörfrekvencia”:} műsorszórás, a szupervevő (11. téma).
+\item \textbf{Szokatlan számok:} nem az FM-sáv és nem 10,7~MHz. Ne a fejből tudott értékekkel számolj, hanem a szövegben lévőkkel.
+\item \textbf{Szokatlan arány:} itt a KF (18~MHz) nagyobb, mint a sáv alja (24~MHz) fele. Ezért lesz alsó keverésnél gond.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„24\ldots36~MHz közötti adókra”}{a vételi sáv}{$f_{\min}=24$, $f_{\max}=36$~MHz}{\AD}
+\ov{„a középfrekvencia 18~MHz”}{erre kever a vevő minden adót}{$f_{KF}=18$~MHz}{\AD}
+\ov{„tartományt kell átfognia a helyi oszcillátornak”}{$f_o$ a sáv két szélén, mindkét keverésnél}{$f_{o,\min}\ldots f_{o,\max}$}{\KE}
+\ov{„melyik jobb és miért”}{a hangolási arány és a tükör helye dönti el}{$f_{o,\max}/f_{o,\min}$}{\KE}
+\ov{„alsó keverésnél \ldots{} a 25,5~MHz-es adóhoz”}{egy konkrét adó, az oszcillátor a vett frekvencia alatt}{$f_v=25{,}5$~MHz}{\AD}
+\ov{„hol van ekkor a tükörfrekvencia”}{az a frekvencia, amely ugyanezzel az $f_o$-val is 18~MHz-et ad}{$f_t$}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Rajzold fel a tengelyt}\scriptsize
+\begin{minipage}[c]{.52\linewidth}\centering
+\begin{tikzpicture}[x=.105cm,y=.5cm,font=\scriptsize]
+\draw[-{Stealth}] (0,0)--(76,0) node[right]{$f$ [MHz]};
+\fill[cA!20] (24,0) rectangle (36,1); \node at (30,1.4) {sáv};
+\fill[cC!20] (42,0) rectangle (54,1); \node at (48,1.4) {$f_o$ felső};
+\fill[cC!20] (6,0) rectangle (18,1); \node at (12,1.4) {$f_o$ alsó};
+\fill[cE!20] (60,0) rectangle (72,1); \node at (66,1.4) {$f_t$ felső};
+\draw[cE,thick] (10.5,0)--(10.5,2.2) node[above]{$f_t=10{,}5$};
+\foreach \x in {0,6,18,24,36,42,54,60,72}{\draw (\x,0)--(\x,-.15) node[below]{\x};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.46\linewidth}
+Mindkét keverésnél tolj el mindent $f_{KF}=18$~MHz-cel: felfelé (felső) vagy lefelé (alsó). A tükör felső keverésnél még 18~MHz-cel feljebb van, alsónál az oszcillátor alatt, ahol $f_t+f_o=f_{KF}$ teljesül. Már a rajzból látszik: alsó keverésnél az oszcillátor tartománya 18~MHz-ig ér, ami maga a KF.
+\end{minipage}
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{a) Felső keverés.} \textbf{Képlet:} $f_o=f_v+f_{KF}$.
+\textbf{Behelyettesítés:} $24+18$ és $36+18$.
+\textbf{Számolva:} $42\ldots54$~MHz, az arány $54/42=1{,}29$.
+\textbf{Alsó keverés.} \textbf{Képlet:} $f_o=f_v-f_{KF}$.
+\textbf{Behelyettesítés:} $24-18$ és $36-18$.
+\textbf{Számolva:} $6\ldots18$~MHz, az arány $18/6=3$.
+\textbf{A felső keverés a jobb:} kisebb a hangolási arány, és a tükör ($60\ldots72$~MHz) a sáv fölé esik.\par
+\textbf{b)} \textbf{Képlet:} $f_o=f_v-f_{KF}$. \textbf{Behelyettesítés:} $f_o=25{,}5-18$. \textbf{Számolva:} $f_o=\mathbf{7{,}5}$~\textbf{MHz}.\par
+\textbf{c)} \textbf{Képlet:} $f_t=|f_v-2f_{KF}|$. \textbf{Behelyettesítés:} $f_t=|25{,}5-36|$. \textbf{Számolva:} $f_t=\mathbf{10{,}5}$~\textbf{MHz}. Ellenőrzés: $10{,}5+7{,}5=18$, ez a KF.
+A gond: a tükrök a sáv bejárása közben 12 és 0~MHz között mozognak, ezeket egy hangolható bemeneti szűrőnek kell elnyomnia. A sáv tetején (36~MHz) az oszcillátor 18~MHz-en, pont a KF-en jár, és közvetlenül bejut a KF-erősítőbe.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item Az 5-ösöm tükörként 33~MHz-et ad ($f_v+f_o=25{,}5+7{,}5$). Ez a keverés összegfrekvenciája, nem a tükör: $|33-7{,}5|=25{,}5$, abból nem lesz 18~MHz.
+\item Alsó keverésnél a tükör képlete abszolút értékes: $25{,}5-36$ negatív, a tükör $+10{,}5$~MHz.
+\item A „melyik jobb” kérdésre két ok kell: a hangolási arány és a tükör helye.
+\end{itemize}
+\end{figyelj}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $f$ frekvencia, $f_v$ vett frekvencia, $f_{\min}$, $f_{\max}$ a vételi sáv széle, $f_{KF}$ középfrekvencia, $f_o$ oszcillátorfrekvencia, $f_{o,\min}$, $f_{o,\max}$ a tartománya, $f_t$ tükörfrekvencia. KF: középfrekvencia. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik.\par}
+\end{oldal}
+
+\begin{oldal}{11}{műsorszórás (szupervevő, FM-sztereó, digitális TV)}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (Moodle-vizsga, 2020.06.02., Q2, 3 pont, ALL-IN 12. oldal, NT 375., 378.)}\small
+a)~Rajzolja fel az FM-sztereó alapsávi, frekvenciatartománybeli képét! b)~Miért halljuk mono vevőkészülékkel mindkét (bal és jobb) csatorna jelét? c)~Milyen következménnyel jár, ha az amplitúdóhelyesen regenerált $M$ összetevőhöz képest az $S$ komponens (pl. alkatrészhiba vagy rossz beállítás miatt) 6~dB-lel csillapodik?
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? Itt kimondja, de a c) más témából hoz eszközt}\scriptsize
+\pont
+\item \textbf{„FM-sztereó”, „mono vevő”, „$M$”, „$S$”:} műsorszórás (11. téma).
+\item \textbf{„6~dB-lel csillapodik”:} decibel amplitúdóra, 20-as szorzóval (10. téma hangszintjeihez hasonlóan).
+\item \textbf{„Milyen következménnyel jár”:} nem elég annyi, hogy „rosszabb lesz”. Számolni kell, mit kap a bal és a jobb hangszóró.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„FM-sztereó alapsávi \ldots{} képét”}{a multiplex jel spektruma a frekvenciamoduláció előtt}{0\ldots60~kHz}{\KE{} (rajz)}
+\ov{(nincs a szövegben)}{a spektrum frekvenciái}{15, 19, 23\ldots53, 38, 57~kHz}{H, tudni kell}
+\ov{„mono vevőkészülékkel”}{csak az alsó 15~kHz-et veszi}{$M=L+R$}{\SZ}
+\ov{„amplitúdóhelyesen regenerált $M$”}{az $M$ jó, csak az $S$ hibás}{$M=L+R$}{feltétel}
+\ov{„$S$ \ldots{} 6~dB-lel csillapodik”}{amplitúdóban $10^{-6/20}=0{,}5$-szörös}{$q=0{,}5$, $S'=S/2$}{\AD, \SZ}
+\ov{„milyen következménnyel jár”}{mit ad ki a vevő a bal és a jobb csatornán}{$L'$, $R'$, $a_{LR}$}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Rajzold fel a spektrumot és a visszaállítást}\scriptsize
+\begin{minipage}[c]{.52\linewidth}\centering
+\begin{tikzpicture}[x=.135cm,y=1.1cm,font=\scriptsize]
+\draw[-{Stealth}] (0,0)--(62,0) node[right]{$f$ [kHz]};
+\draw[thick] (.3,0)--(.3,.9)--(15,.9)--(15,0); \node at (7.6,.5) {$M$};
+\draw[thick] (19,0)--(19,1.15) node[above]{pilot};
+\draw[thick] (23,0)--(23,.7)--(53,.7)--(53,0);
+\draw[dashed] (38,0)--(38,1) node[above]{38};
+\node[fill=white,inner sep=1pt] at (30.5,.35) {$S$}; \node at (45.5,.35) {$S$};
+\draw[thick] (57,0)--(57,.45) node[above]{RDS};
+\foreach \x in {15,19,23,53,57}{\node[below] at (\x,0) {\x};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.46\linewidth}
+A vevő a két jelet összeadja és kivonja: $L=\frac{M+S}{2}$, $R=\frac{M-S}{2}$. Ha az $S$ helyett $qS$ érkezik, írd be ezt a két képletbe, és bontsd fel $L$-re és $R$-re. Így látszik, mennyi jut a jobb jelből a bal hangszóróba.
+\end{minipage}
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{a)} A rajz a 3.~lépésben: $M=L+R$ 0\ldots15~kHz, pilot 19~kHz, $S=L-R$ AM-DSB/SC-vel a 38~kHz-es (elnyomott) segédvivő két oldalán 23\ldots53~kHz, RDS 57~kHz. Az egészet frekvenciamodulálják.\par
+\textbf{b)} A mono vevő 15~kHz-es aluláteresztővel csak az alapsáv alját, az $M=L+R$ jelet adja ki. Ebben mindkét csatorna benne van. (A javító ezt kérdezte vissza: „milyen szűrőkről van szó?”)\par
+\textbf{c)} \textbf{Képlet:} $q=10^{-6/20}$, $L'=\dfrac{M+qS}{2}$.
+\textbf{Behelyettesítés:} $q=0{,}5$, $L'=\dfrac{(L+R)+0{,}5(L-R)}{2}$.
+\textbf{Számolva:} $L'=0{,}75L+0{,}25R$, és ugyanígy $R'=0{,}25L+0{,}75R$.
+A bal hangszóróból a jobb jel negyede is szól: \textbf{áthallás} lesz a két csatorna között, a sztereó hatás romlik.
+\textbf{Mennyire?} \textbf{Képlet:} $a_{LR}=20\lg\dfrac{1+q}{1-q}$. \textbf{Behelyettesítés:} $a_{LR}=20\lg\dfrac{1{,}5}{0{,}5}=20\lg3$. \textbf{Számolva:} $a_{LR}=\mathbf{9{,}5}$~\textbf{dB} csatornaelválasztás.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item \textbf{A vizsgán ez történt:} a hallgató c)-re azt írta, hogy „a zaj jobban beleszámít az $S$-be”. Ez nem a lényeg, a c) 0 pontot kapott. A következmény az áthallás, számmal.
+\item A b)-ben meg kell nevezni a 15~kHz-es aluláteresztőt, különben csak részpontot ér.
+\item A 6~dB itt amplitúdó, ezért $q=0{,}5$, nem $0{,}25$.
+\item Ugyanez a kérdés: 2014.12.15. 5. feladat (11B kiegészítése).
+\end{itemize}
+\end{figyelj}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $f$ frekvencia, $L$, $R$ bal és jobb csatorna, $M=L+R$ összegjel, $S=L-R$ különbségi jel, $q$ az $S$ csillapítása (amplitúdóarány), $S'=qS$ a gyengült különbségi jel, $L'$, $R'$ a vevő kimenete, $a_{LR}$ csatornaelválasztás dB-ben. RDS: rádiós adatrendszer. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik, H: fejből kell tudni.\par}
+\end{oldal}

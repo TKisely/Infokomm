@@ -1,0 +1,321 @@
+% 9. téma segédlet: digitális moduláció (PSK, FSK, QAM)
+% Források: Kidolgozott_feladatok/lapok/t09.tex, Felkeszito_vizsga/temak/t09.tex, gyakorlati tankönyv 2. szakasz 5. fejezet (8. gyakorlat),
+% vizsgakorpusz (47 feladat a 9. témából), 02_Regi_Vizsgafeladatok 5.2 és 5.3.
+
+\begin{oldal}{9}{digitális moduláció (PSK, FSK, QAM)}{1}{mennyiségek és képletek}
+
+\begin{resz}{Melyik frekvencia, melyik sebesség? Ebben a témában ezek keverednek}
+\begin{jeltabla}
+\jm{$f_v$ (más forrásban $F$)}{vivőfrekvencia}{a szinuszos hordozó frekvenciája, a modulált jel spektrumának a közepe. FSK-nál a két jelzőfrekvencia átlaga.}{Hz}
+\jm{$f_0$, $f_1$ (vagy $f_1$, $f_2$)}{jelzőfrekvenciák (FSK)}{a 0 és az 1 bitet jelentő két szinusz frekvenciája. Ezek között vált a jel.}{Hz}
+\jm{$f_D$ (vagy $\Delta f$)}{frekvencialöket}{mennyivel tér el egy jelzőfrekvencia a vivőtől: a két jelzőfrekvencia távolságának a fele.}{Hz}
+\jm{$T$}{jelzési idő (szimbólumidő)}{ennyi ideig tart egy szimbólum. Bináris esetben ez a bitidő.}{s}
+\jm{$R_s$}{jelzési sebesség}{másodpercenként ennyi szimbólum indul. Ugyanannyi, mint $1/T$.}{Bd}
+\jm{$v$}{bitsebesség (adatsebesség)}{másodpercenként ennyi bit megy át. Egy szimbólum $\ld M$ bitet visz.}{bit/s}
+\jm{$M$}{a jelkészlet mérete}{hányféle szimbólum van, vagyis hány pont van a konstellációban.}{1}
+\jm{$B$}{sávszélesség}{a jel által elfoglalt frekvenciatartomány szélessége. Nem valaminek a frekvenciája, hanem egy tartomány hossza.}{Hz}
+\jm{$\alpha$ (vagy $\beta$)}{lekerekítési tényező}{az emelt koszinuszos szűrő ennyivel teszi szélesebbé a sávot a legkisebb lehetségesnél. Értéke 0 és 1 között van.}{1}
+\jm{$\Delta f_{Dop}$}{Doppler-eltolódás}{a mozgás miatt ennyivel tér el a vett frekvencia a küldöttől.}{Hz}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{A konstelláció jelei}
+\begin{jeltabla}
+\jm{$x$, $y$}{I és Q koordináta}{a pont vízszintes (fázisban lévő, I) és függőleges (kvadratúra, Q) összetevője.}{V}
+\jm{$\hat x$, $\hat y$, $\hat\varphi$}{a vett pont}{a vevőben mért pont koordinátái és szöge.}{V, fok}
+\jm{$\varphi$, $\varphi_t$}{szög, fázistűrés}{a pont szöge az I tengelytől, illetve a legnagyobb elfordulás, amelynél még jó a döntés.}{fok}
+\jm{$A$}{amplitúdó}{a vivő csúcsértéke (OOK-nál és BPSK-nál) vagy a legkisebb pontköz fele.}{V}
+\jm{$L$}{szintek tengelyenként}{négyzetrácsos QAM-nél egy tengelyen ennyi különböző érték van, $L=\sqrt M$.}{1}
+\jm{$g$, $\Delta$}{erősítéshiba, fázishiba}{a vett konstelláció $g$-szeresére nagyítva, illetve $\Delta$ szöggel elforgatva érkezik.}{1, fok}
+\jm{$P$, $u$, $c$, $h$}{teljesítmény, sebesség, fénysebesség, modulációs index}{$P$: az átlagos teljesítmény. $u$: a mozgó fél sebessége. $c=3\cdot10^8$ m/s. $h=|f_1-f_0|\,T$.}{W, m/s, 1}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{A számolási lánc: a sebességtől a sávszélességig, és vissza}
+\centering\begin{tikzpicture}[font=\scriptsize,x=1cm,y=1cm,
+ dob/.style={draw,line width=.5pt,align=center,inner sep=2pt,minimum height=7mm}]
+\node[dob] (v) at (0,0) {bitsebesség\\$v$ [bit/s]};
+\node[dob] (r) at (4.3,0) {jelzési sebesség\\$R_s=1/T$ [Bd]};
+\node[dob] (b) at (9.2,0) {vivős sáv\\$B$ [Hz]};
+\node[dob] (a) at (9.2,-1.25) {alapsávi sáv\\$B/2$ [Hz]};
+\node[dob] (f) at (4.3,-1.25) {FSK: $f_0$, $f_1$\\$\to f_v$, $f_D$};
+\draw[-{Stealth[length=1.6mm]},line width=.5pt] ([yshift=1.5pt]v.east) -- node[above]{$\div\ld M$} ([yshift=1.5pt]r.west);
+\draw[{Stealth[length=1.6mm]}-,line width=.5pt] ([yshift=-1.5pt]v.east) -- node[below]{$\times\ld M$} ([yshift=-1.5pt]r.west);
+\draw[-{Stealth[length=1.6mm]},line width=.5pt] ([yshift=1.5pt]r.east) -- node[above]{$\times(1+\alpha)$} ([yshift=1.5pt]b.west);
+\draw[{Stealth[length=1.6mm]}-,line width=.5pt] ([yshift=-1.5pt]r.east) -- node[below]{$\div(1+\alpha)$} ([yshift=-1.5pt]b.west);
+\draw[-{Stealth[length=1.6mm]},line width=.5pt] (b) -- node[right]{$\div2$} (a);
+\draw[{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]},line width=.5pt] (r) -- node[right,align=left]{MSK:\ $R_s=4f_D$} (f);
+\end{tikzpicture}\par\raggedright
+Minden sávszélesség-feladat ezen a láncon halad. A szövegből nézd meg, melyik dobozból indulsz és melyikbe kell eljutni. Ha nincs lekerekítés, $\alpha=0$. Bináris jelnél $\ld M=1$, vagyis $v=R_s$.
+\end{resz}
+
+\begin{resz}{Képletek: mit kell fejből tudni, és mi jön belőle}
+\begin{keplettabla}
+\kp{R_s=\frac1T,\qquad v=R_s\ld M}{\FB}{definíció. Ebből $R_s=v/\ld M$. Bináris esetben ($M=2$) $R_s=v$.}
+\kp{B_{\min}=R_s}{\FB}{vivős jel ideális szűrővel, ISI-mentesen. Alapsávban a Nyquist-határ $R_s/2$, a moduláció két oldalsávot csinál, ezért a kétszerese.}
+\kp{B=(1+\alpha)R_s}{\FB}{vivős jel emelt koszinuszos szűrővel. Alapsávban ennek a fele. Ebből $R_s=B/(1+\alpha)$.}
+\kp{f_v=\frac{f_0+f_1}{2},\qquad f_D=\frac{|f_1-f_0|}{2}}{\FB}{definíció: a vivő a két jelzőfrekvencia közepe, a löket a vivőtől mért eltérés.}
+\kp{|f_1-f_0|=\frac{1}{2T}\quad(h=0{,}5)}{\FB\Hj}{az MSK feltétele, ennél a legkisebb frekvenciaköznél ortogonális a két jel. Ebből levezetve $v=\frac1T=2|f_1-f_0|=4f_D$.}
+\kp{B\approx2\left(f_D+\frac{1}{2T}\right)}{\LV}{FSK sávja Carson-szabállyal: az adatjel (négyszögjel) alapharmonikusa $1/(2T)$. Van megoldás, amely $2(f_D+1/T)$-vel számol, ezért írd le, melyiket használod.}
+\kp{\varphi_t=\pm\frac{180^\circ}{M}}{\LV}{rajzból: a PSK-pontok $360^\circ/M$-enként ülnek, a határ a szögfelező. Az amplitúdóhibát a PSK elvben korlátlanul tűri, mert csak a fázisról dönt.}
+\kp{x,y\in\{\pm1,\pm3,\ldots,\pm(L-1)\},\quad L=\sqrt M}{\FB}{a négyzetrácsos QAM rajza. A küszöbök a páros értékeken vannak: $0,\pm2,\ldots,\pm(L-2)$.}
+\kp{\frac{L-2}{L-1}<g<\frac{L-2}{L-3}}{\LV}{a rajzból: csillapításnál a legkülső pont ($L-1$) nem csúszhat a $L-2$ küszöb alá, erősítésnél az alatta lévő ($L-3$) nem lépheti át. Nem kell magolni.}
+\kp{\Delta_{\max}=45^\circ-\arcsin\frac{L-2}{(L-1)\sqrt2}}{\LV}{a rajzból: a sarokpontot $(L-1,\,L-1)$ addig forgatjuk, amíg el nem éri a $L-2$ küszöböt. 16-QAM: $16{,}87^\circ$.}
+\kp{P=\frac1M\sum_{i=1}^{M}\left(x_i^2+y_i^2\right)}{\FB}{definíció: minden pont egyformán valószínű, a teljesítmény az origótól mért távolság négyzete. Négyzetrácsra ebből $\frac{2(M-1)}{3}$ jön.}
+\kp{P=\frac{A^2}{2}\ \text{(BPSK)},\qquad P=A^2\ \text{(OOK, }0\text{ és }2A)}{\LV}{a szinusz teljesítménye $1\,\Omega$-on $A^2/2$. OOK-nál az idő felében $2A$ a csúcsérték, a másik felében nincs jel.}
+\kp{g=\frac{\sqrt{\hat x^2+\hat y^2}}{\sqrt{x^2+y^2}},\qquad\Delta=\hat\varphi-\varphi}{\LV}{a vett és a küldött pont összevetése, előtte a legközelebbi ponthoz rendeléssel.}
+\kp{\Delta f_{Dop}=f_v\frac uc,\qquad\Delta\varphi=360^\circ\,\Delta f_{Dop}\,T}{\FB\Hj}{Doppler: egy szimbólumidő alatt ennyit fordul el a konstelláció. A $c$ fénysebesség.}
+\end{keplettabla}
+\end{resz}
+\end{oldal}
+
+\begin{oldal}{9}{digitális moduláció (PSK, FSK, QAM)}{2}{feladattípusok, döntések, buktatók, fogalmak}
+
+\begin{tipusok}{Melyik feladattípus? Ismerd fel a szövegből, és így kezdj}
+\begin{tipustabla}
+\tp{„jelzőfrekvenciák”, „frekvencialöket”, „MSK”, „vivőfrekvencia”}{FSK és MSK frekvenciái}{Írd fel $f_v$-t és $f_D$-t a definícióból. Ha MSK: $|f_1-f_0|=1/(2T)$, ebből a bitsebesség. Ha csak FSK: a bitsebesség adat, a sávot Carson-szabállyal becsüld.}{9B és kiegészítése, NT 311., 312.}
+\tp{„$M$-PSK”, „amplitúdó- és fázishibatűrés”, „ISI-mentes, minimálisan mekkora sávszélesség”}{PSK tűrés és sáv}{$\varphi_t=\pm180^\circ/M$, amplitúdó: elvben korlátlan. Sáv: $R_s=v/\ld M$, utána $B=R_s$ (vivős, ideális szűrő).}{9A kieg. a), NT 329.}
+\tp{„négyzetrács”, „$M$-QAM”, „erősítés- (csillapítás-) hiba”, „fázishiba”}{QAM tűrés}{$L=\sqrt M$, rajzold fel a pontokat és a küszöböket. Csillapítás: a legkülső pont, erősítés: az alatta lévő, fázis: a sarokpont.}{NT 322., 323., 330., 335.}
+\tp{tribit- vagy dibittáblázat, „a várt értékek helyett ezeket vesszük”}{vett pontok kiértékelése}{Rajzold fel a konstellációt a táblázatból, mindegyik vett pontot rendeld a legközelebbihez, olvasd ki a biteket, végül számold $g$-t és $\Delta$-t.}{NT 320.}
+\tp{„átlagos adóteljesítmény”, „legenergiatakarékosabb”, „csúcstényező”}{konstellációk teljesítménye}{Írd fel minden pont koordinátáját, csoportosítsd az egyforma távolságúakat, átlagold $x^2+y^2$-et. Azonos $d_{\min}$ mellett a kisebb $P$ a jobb.}{9A és kieg. b), NT 315., 317., 340.}
+\tp{„emelt koszinusz”, „lekerekítés”, „raszter”, „hány csatorna fér el”}{sávszélesség és sebesség}{$R_s=B/(1+\alpha)$, $v=R_s\ld M$, a csatornaszám $v$ osztva egy csatorna sebességével.}{11A, NT 326., 327.}
+\tp{„rajzolja fel az OOK, BPSK, FSK jelet a bitsorozatra”}{időfüggvény rajza}{Számold ki, hány vivőperiódus fér egy szimbólumba ($f_vT$). BPSK-nál a fázis a szimbólumhatáron ugrik.}{NT 309., 314.}
+\tp{„mozgó jármű”, „Doppler”, „mennyit fordul el a konstelláció”}{Doppler-elfordulás}{$\Delta f_{Dop}=f_v u/c$, utána $\Delta\varphi=360^\circ\Delta f_{Dop}T$. Ezt hasonlítsd a fázistűréshez.}{NT 330., 337.}
+\tp{„miért”, „előny, hátrány”, „mi határolja a gyakorlatban”}{elméleti kérdés}{MSK: keskeny sáv, állandó burkoló. Több pont: több bit, de kisebb pontköz, nagyobb jel-zaj viszony kell. PSK amplitúdótűrés: zaj, vevődinamika.}{9B c), NT 325.}
+\end{tipustabla}
+{\scriptsize\color{keret}NT: a nagy tankönyv (Nyomtatasra mappa, „2 Nagy tankönyv” fájl) oldalszáma. 9A, 9B, 11A: a kidolgozott feladatok lapjai.\par}
+\end{tipusok}
+
+\begin{dont}{Ugyanaz a kérdés, más képlet: mi dönti el, melyik kell?}\scriptsize
+\pont
+\item \textbf{„Mekkora sávszélesség kell?”} Ha a szöveg „minimálisan”, „ISI-mentesen” szól, és nincs lekerekítés: $B=R_s$ (8-PSK, 600~kbit/s: 200~kHz, 2011.12.12. B 3.). Ha van lekerekítés: $B=(1+\alpha)R_s$ (16-QAM, 9600~bit/s, $\alpha=0{,}2$: 2880~Hz, 2014.01.14. 8.). FSK-nál Carson-szabály. Alapsávi jelnél (8. téma) mindegyiknek a fele.
+\item \textbf{Vivős vagy alapsávi?} A „vivő”, „PSK”, „QAM”, „FSK” szó vivős jelet jelent, két oldalsávval. A „PAM”, „alapsáv” szó alapsávit.
+\item \textbf{Nincs megadva a lekerekítés, de kellene?} Írd le a feltevést, és azzal számolj. A 2020.06.02-i Moodle Q4-ben $\alpha$ nincs megadva: $\alpha=1$-gyel 25, $\alpha=0$-val 50~Mbit/s jön ki (4.~oldal).
+\item \textbf{Löket vagy távolság?} A löket a vivőtől mért eltérés, a két jelzőfrekvencia távolságának a fele. A 22\,200 és 24\,200~Hz-es feladatban a löket $\pm1000$~Hz, nem 2000~Hz.
+\item \textbf{Amplitúdóhiba-tűrés:} PSK-nál elvben korlátlan, QAM-nál véges, mert ott a pont távolsága is hordoz információt.
+\item \textbf{Teljesítmény:} összehasonlításnál elég $x^2+y^2$ átlaga. Wattban (valós jel, $1\,\Omega$) ennek a fele, mert a szinusz teljesítménye $A^2/2$.
+\end{itemize}
+\end{dont}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A szimbólum $\ld M$ bitet visz: 16-PSK 4 bitet, nem 16-ot. 256-QAM 8 bitet.
+\item A fázistűrés a szomszédos pontok szögének a fele: $\pm180^\circ/M$, nem $360^\circ/M$.
+\item 16-QAM fázistűrése $16{,}87^\circ$. A gyakorlati dián szereplő $15{,}26^\circ$ hibás, mert nem a sarokpontból számol (gyakorlati tankönyv 2. szakasz, P.6.3).
+\item MSK: $v=4f_D=2|f_1-f_0|$. Gyakori hiba a $v=2f_D$.
+\item A baud már másodpercenkénti érték: „kBaud/s” hibás, helyesen kBd.
+\item Vett pontoknál előbb a döntés (legközelebbi pont), csak utána a $g$ és a $\Delta$. Ha több pontra más jön ki, nézd meg, nem rossz pontot választottál-e.
+\item Gray-kiosztásnál a szomszédos pontok egy bitben térnek el. A gyakorlati példák kiosztása nem mindig Gray, a feladat táblázatát kell követni.
+\end{itemize}
+\end{figyelj}
+
+\begin{hdoboz}\scriptsize
+\textbf{MSK: $h=0{,}5$, vagyis $|f_1-f_0|=1/(2T)$.} A 8. gyakorlat tanítja, a vizsga csak annyit ír, hogy „MSK”. \textbf{$c=3\cdot10^8$ m/s} a Doppler-feladathoz. \textbf{GMSK a GSM-ben, QAM a kábeltévében (DVB-C).} Ezeket elméleti kérdésként kérdezik.
+\end{hdoboz}
+
+\begin{resz}{Fogalmak egy mondatban}
+\begin{minipage}[t]{.495\linewidth}\scriptsize
+\fog{Konstelláció}{a szimbólumok pontjai a síkon, vízszintesen az I, függőlegesen a Q összetevő.}
+\fog{Döntési tartomány, küszöb}{a vevő a vett pontot a legközelebbi konstellációs ponthoz rendeli. A tartományok határa a küszöb.}
+\fog{OOK (ASK)}{amplitúdóbillentyűzés: 1 esetén van vivő, 0 esetén nincs.}
+\fog{BPSK, QPSK, $M$-PSK}{a vivő fázisa hordozza az adatot, a pontok egy körön ülnek, $360^\circ/M$ szögenként.}
+\fog{DPSK}{a bit a fázis megváltozását jelenti: 1 esetén vált, 0 esetén marad.}
+\fog{FSK}{a bit a két jelzőfrekvencia közül választ.}
+\fog{MSK}{folytonos fázisú FSK a legkisebb olyan frekvenciaközzel, amelynél a két jel egy bitidőn ortogonális.}
+\fog{GMSK}{Gauss-szűrővel simított MSK, még keskenyebb a sávja. A GSM ezt használja.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}\scriptsize
+\fog{QAM}{a vivő két, egymásra merőleges összetevőjét (I és Q) külön modulálják, így amplitúdó és fázis együtt hordozza az adatot.}
+\fog{Ortogonális}{két jel szorzatának egy bitidőre vett integrálja nulla, ezért a vevő hibátlanul szét tudja választani őket.}
+\fog{Koherens vétel}{a vevő ismeri a vivő pontos fázisát, és azzal szorozva demodulál.}
+\fog{Állandó burkoló}{az amplitúdó nem változik (PSK, FSK). Ilyenkor nemlineáris, jó hatásfokú erősítő is használható.}
+\fog{ISI}{szimbólumközi áthallás: az előző szimbólumok jele belelóg a mostaniba.}
+\fog{Emelt koszinuszos szűrő}{ISI-mentes jelformálás, a sávszélesség $(1+\alpha)$-szorosa a legkisebbnek.}
+\fog{Gray-kód}{a szomszédos pontok bitjei egy helyen térnek el, így egy szomszédtévesztés egy bithiba.}
+\fog{Csúcstényező}{a csúcsérték és az effektív érték hányadosa. BPSK-nál $\sqrt2$, mint a szinusznál.}
+\end{minipage}
+\end{resz}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $f_v$ vivőfrekvencia, $f_0$, $f_1$ jelzőfrekvenciák, $f_D$ löket, $T$ jelzési idő, $R_s$ jelzési sebesség, $v$ bitsebesség, $M$ pontok száma, $B$ sávszélesség, $\alpha$ lekerekítés, $L$ szintek tengelyenként, $g$ erősítéshiba, $\Delta$ fázishiba, $\varphi_t$ fázistűrés, $P$ átlagos teljesítmény, $x$, $y$ a pont koordinátái, $d_{\min}$ legkisebb pontköz, $u$ a jármű sebessége, $\Delta f_{Dop}$ Doppler-eltolódás, $\Delta\varphi$ elfordulás egy szimbólum alatt, $A$ amplitúdó, $c$ fénysebesség, $h$ modulációs index. ISI: szimbólumközi áthallás.\par}
+\end{oldal}
+
+\begin{oldal}{9}{digitális moduláció (PSK, FSK, QAM)}{3}{egy vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (vizsga, 2010.01.20., 2. feladat, ugyanez az ALL-IN 7.16 és az 5-ösöm 2. feladata, NT 323.)}\small
+36-féle szimbólum, a jelállapotok egy négyzetrács pontjai. a)~Rajzolja fel a konstellációs diagramot! b)~Milyen előnyei vannak a négyzetrácsnak? c)~Hány százalék erősítés- (ill. csillapítás-) hibát visel el a rendszer zajmentes esetben? d)~Egy kolléga szerint a legkülső pontokat valamelyik tengely mellé kellene áthelyezni. Mi lehet az értelme? Mely jellemzők javulnak, romlanak?
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„szimbólum”, „jelállapot”:} digitális jelátvitel. Egy szimbólum egy pont, a jelállapot ugyanaz más szóval.
+\item \textbf{„négyzetrács pontjai”:} a pontok egy síkon vannak, két koordinátával. Ez a konstelláció, vagyis vivős moduláció (9. téma). Alapsávi PAM-nál (8. téma) egy egyenesen lennének. Négyzetrács: QAM, körön ülő pontok: PSK.
+\item \textbf{Mi hiányzik?} Nincs bitsebesség, sávszélesség, vivőfrekvencia. Ezért a számolási lánc (1.~oldal) nem kell, ez a konstelláció geometriájáról szól. A 2.~oldal típustáblájában a „QAM tűrés” sor.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„36-féle szimbólum”}{a konstellációnak 36 pontja van}{$M=36$}{\AD}
+\ov{„egy négyzetrács pontjai”}{négyzetes QAM: tengelyenként ugyanannyi szint, egyenlő közökkel. $L\cdot L=M$, ezért $L=\sqrt M$.}{$L=\sqrt{36}=6$}{\SZ}
+\ov{(nincs a szövegben)}{a pontok helye. A rácsot mi tesszük le, a szokás a páratlan értékek, 2 egységnyi pontközzel. A százalékos eredmény nem függ ettől.}{$x,y\in\{\pm1,\pm3,\pm5\}$}{\VA}
+\ov{(nincs a szövegben)}{a döntési küszöbök a szomszédos szintek között félúton vannak}{$0,\ \pm2,\ \pm4$}{\SZ}
+\ov{„erősítés- (ill. csillapítás-) hibát”}{a vett konstelláció a küldött $g$-szerese. Erősítés: $g>1$, csillapítás: $g<1$. Két külön határ kell.}{$g_{\max}$, $g_{\min}$}{\KE}
+\ov{„hány százalék”}{az eltérés 1-től százalékban}{$(g-1)\cdot100\%$}{\KE}
+\ov{„zajmentes esetben”}{nincs zaj, ezért a pont pontosan a küszöbig csúszhat. Csak a geometria számít.}{}{feltétel}
+\ov{„legkülső pontokat”}{a négy sarokpont, mert ezek vannak legmesszebb az origótól}{$(\pm5,\pm5)$, $r=5\sqrt2$}{\SZ}
+\ov{„javulnak, romlanak”}{össze kell hasonlítani: csúcs- és átlagteljesítmény, erősítéstűrés, fázistűrés, a döntés bonyolultsága}{}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Rajzolj, mielőtt számolsz}
+\begin{minipage}[c]{.34\linewidth}\centering
+\begin{tikzpicture}[x=.3cm,y=.3cm]
+\foreach \k in {-4,-2,2,4}{\draw[black!40,dashed] (\k,-6.2)--(\k,6.2); \draw[black!40,dashed] (-6.2,\k)--(6.2,\k);}
+\draw[-{Stealth[length=4pt]}] (-6.6,0)--(6.9,0) node[right,font=\scriptsize]{$x$ (I)};
+\draw[-{Stealth[length=4pt]}] (0,-6.6)--(0,6.9) node[above,font=\scriptsize]{$y$ (Q)};
+\foreach \x in {-5,-3,-1,1,3,5}{\foreach \y in {-5,-3,-1,1,3,5}{\fill (\x,\y) circle (1.6pt);}}
+\foreach \k in {2,4}{\node[font=\tiny,below] at (\k,-6.2) {$\k$};}
+\node[font=\tiny,below] at (-4,-6.2) {$-4$};\node[font=\tiny,below] at (-2,-6.2) {$-2$};
+\draw[cE,line width=1.2pt,-{Stealth[length=4pt]}] (5,-1)--(4.1,-1);
+\draw[cA,line width=1.2pt,-{Stealth[length=4pt]}] (3,-3)--(3.9,-3);
+\draw[cC,thick] (5,5) circle (5pt);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.645\linewidth}\scriptsize
+\pont
+\item Rajzold fel a $6\times6$ pontot a $\pm1,\pm3,\pm5$ értékeken, és szaggatottal a küszöböket a $\pm2$ és $\pm4$ értéken (a tengelyek a 0 küszöbök).
+\item \textbf{Csillapítás} ({\color{cE}piros nyíl}): minden pont az origó felé csúszik. Melyik ér előbb küszöbre? Az 5-ös a 4-esre: alatta 1 egységnyi hely van, ez az 5-nek csak $20\,\%$-a (a 3-asnak $33\,\%$-a lenne).
+\item \textbf{Erősítés} ({\color{cA}kék nyíl}): minden pont kifelé csúszik. A legkülső pont fölött nincs küszöb, a sorban következő 3-as viszont eléri a 4-et.
+\item \textbf{Forgatás} ({\color{cC}lila kör}): a sarokpont van a legmesszebb, ezért ugyanakkora szögnél ő mozdul a legtöbbet.
+\end{itemize}
+\end{minipage}
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{a)} A rajz a 3.~lépésben, $6\cdot6=36$ pont. \textbf{b)} A pontok $x$ és $y$ koordinátája egymástól függetlenül választható. Ezért a vevő a két koordinátáról külön dönthet, két egyszerű hatszintű küszöbdöntővel (mint két alapsávi PAM). A döntési tartományok négyzetek, és a pontok egyenletesen töltik ki a síkot.\par
+\smallskip
+\textbf{c) Csillapítás.} \textbf{Képlet:} a legkülső pont ne essen a küszöb alá: $g\cdot x_{\text{külső}}>k_{\text{külső}}$, ahol $k$ a küszöb.
+\textbf{Rendezve:} $g>\dfrac{k_{\text{külső}}}{x_{\text{külső}}}$.
+\textbf{Behelyettesítés:} $g>\dfrac45$.
+\textbf{Számolva:} $g>0{,}8$, vagyis legfeljebb $\mathbf{20\,\%}$ csillapítás.\par
+\textbf{c) Erősítés.} \textbf{Képlet:} a 3-as pont ne lépje át a 4-es küszöböt: $g\cdot3<4$.
+\textbf{Rendezve:} $g<\dfrac43$.
+\textbf{Számolva:} $g<1{,}333$, vagyis legfeljebb $\mathbf{33{,}3\,\%}$ erősítés.
+Ellenőrzés az 1.~oldal képletével, $L=6$-tal: $\frac{L-2}{L-1}=\frac45$ és $\frac{L-2}{L-3}=\frac43$, egyezik.\par
+\smallskip
+\textbf{d)} Az áthelyezés értelme a legnagyobb amplitúdó (csúcsteljesítmény) csökkentése lenne. A sarokponthoz legközelebbi szabad rácshely a tengely mellett a $(7,\ 1)$.
+\textbf{Képlet:} $r=\sqrt{x^2+y^2}$.
+\textbf{Behelyettesítés:} $r_{(5,\ 5)}=\sqrt{25+25}$, $r_{(7,\ 1)}=\sqrt{49+1}$.
+\textbf{Számolva:} mindkettő $\sqrt{50}=7{,}07$. A csúcsteljesítmény és az átlagteljesítmény ($P=\frac{2(M-1)}{3}=23{,}33$) sem változik, tehát itt nincs értelme.
+
+\smallskip
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}Xccc@{}}
+ & \textbf{rács} & \textbf{áthelyezve, körbeforgatva} & \textbf{áthelyezve, kettő egy tengely mellett}\\\hline
+pontok & $(\pm5,\pm5)$ & $(7,\ 1),(-1,\ 7),(-7,\ -1),(1,\ -7)$ & $(\pm7,\pm1)$\\
+csúcsamplitúdó, átlagteljesítmény & $7{,}07$, $23{,}33$ & változatlan & változatlan\\
+erősítéstűrés, csillapítástűrés & $+33\,\%$, $-20\,\%$ & $+20\,\%$, $-14\,\%$ (romlik) & $+20\,\%$, $-14\,\%$ (romlik)\\
+fázistűrés & $10{,}55^\circ$ & $10{,}90^\circ$ (kicsit javul) & $8{,}13^\circ$ (romlik)\\
+döntés & két független küszöb & szabálytalan tartományok & szabálytalan tartományok\\
+\end{tabularx}\par
+\smallskip
+Nagyobb rácson már megérné: 64-QAM-nél a $(7,\ 7)$ sarokpont $r=\sqrt{98}=9{,}90$, a $(9,\ 1)$ helyen $r=\sqrt{82}=9{,}06$.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item Az erősítés és a csillapítás határa nem ugyanaz: $+33\,\%$ és $-20\,\%$. Ha csak egy számot adsz, az fél megoldás.
+\item Az erősítési határt nem a legkülső pont adja, hanem az alatta lévő. A legkülső pont kifelé szabadon mozoghat.
+\item Az 5-ösöm és az ALL-IN $\arcsin(1/5)=11{,}5^\circ$ fázistűrést ír. Ez hibás: a sarokpont már $45^\circ-\arcsin\frac{4}{5\sqrt2}=10{,}55^\circ$-nál eléri a küszöböt. A feladat nem kérdezi, de ha leírod, a helyeset írd.
+\item A d)-re a forrásmegoldások ellentmondanak egymásnak a fázistűrésben. A táblázat mutatja, miért: attól függ, hova kerül a négy pont. A biztos válasz: a csúcsteljesítmény nem csökken.
+\end{itemize}
+\end{figyelj}
+
+\begin{tipusok}{Mit vigyél tovább: bármely négyzetrácsos $M$-QAM tűrése ugyanígy}\scriptsize
+$L=\sqrt M$, a pontok $\pm1,\pm3,\ldots,\pm(L-1)$, a küszöbök $0,\pm2,\ldots,\pm(L-2)$. Csillapítás: $g>\frac{L-2}{L-1}$, erősítés: $g<\frac{L-2}{L-3}$. 16-QAM ($L=4$): $-33\,\%$ és $+100\,\%$. 64-QAM ($L=8$): $-14{,}3\,\%$ és $+20\,\%$. Ha elfelejted a képletet, rajzold fel a rácsot, és nézd meg, melyik pont melyik küszöbhöz ér először.
+\end{tipusok}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $M$ a pontok száma, $L$ szintek száma tengelyenként, $x$, $y$ a pont koordinátái (I és Q összetevő), $k$ döntési küszöb, $g$ erősítéshiba (a vett és a küldött pont távolságának aránya), $r$ a pont távolsága az origótól, $P$ átlagos teljesítmény. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \VA{} mi döntjük el, \KE{} ezt kérdezik.\par}
+\end{oldal}
+
+\begin{oldal}{9}{digitális moduláció (PSK, FSK, QAM)}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (Moodle-vizsga, 2020.06.02., Q4, 2 pont, ALL-IN 13. oldal)}\small
+Mekkora nettó (a forrásnál érzékelhető) bitsebességre képes egy QAM-16 modulációt használó rendszer, amely emelt koszinuszos elemi spektrumú jellel dolgozik, hibadetekcióhoz $[n,k]=[160,\ 100]$ kódolást használ, és a rendelkezésre álló teljes sávszélesség 20~MHz?
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? Itt három téma találkozik}\scriptsize
+\pont
+\item \textbf{„QAM-16”, „emelt koszinuszos elemi spektrum”, „sávszélesség”:} digitális moduláció (9. téma). Van benne sebesség és sáv, ezért ez a \textbf{számolási lánc} feladata (1.~oldal ábrája), nem a konstelláció geometriája.
+\item \textbf{„$[n,k]$ kódolás”, „nettó”:} csatornakódolás (4. téma). Csak egy szorzót ad: a kódolt bitek $k/n$ része hasznos.
+\item \textbf{Mi hiányzik?} A lekerekítés ($\alpha$) nincs megadva, pedig az emelt koszinusz miatt kellene. Ezt neked kell feltenni, és leírni.
+\item \textbf{Merre halad a lánc?} Visszafelé: sávszélességből jelzési sebesség, abból bitsebesség, abból nettó bitsebesség.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„QAM-16”}{a konstellációnak 16 pontja van, egy szimbólum $\ld16=4$ bitet visz}{$M=16$, $\ld M=4$}{\AD, \SZ}
+\ov{„emelt koszinuszos elemi spektrumú jel”}{ISI-mentes jelformálás, a sáv $(1+\alpha)$-szorosa a legkisebbnek. Az $\alpha$ értéke nincs megadva.}{$\alpha=?$}{\VA}
+\ov{„$[n,k]=[160,\ 100]$”}{blokk-kód: 100 hasznos bitből 160 bites kódszó lesz. A kódolt bitfolyamnak $k/n$ része hasznos.}{$n=160$, $k=100$, $k/n=0{,}625$}{\AD, \SZ}
+\ov{„hibadetekcióhoz”}{a kód célja, a számolást nem befolyásolja}{}{nem kell}
+\ov{„teljes sávszélesség 20~MHz”}{a vivős (QAM) jel teljes sávja, mindkét oldalsávval együtt}{$B=20$~MHz}{\AD}
+\ov{„nettó (a forrásnál érzékelhető) bitsebesség”}{a kódolás előtti, hasznos bitsebesség, a redundancia nélkül}{$v_{\text{nettó}}$}{\KE}
+\ov{(nincs a szövegben)}{a csatornán menő, kódolt bitsebesség és a jelzési sebesség}{$v_{\text{bruttó}}$, $R_s$}{\SZ}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Írd fel a láncot, és jelöld, honnan indulsz}
+\begin{center}\begin{tikzpicture}[font=\scriptsize,node distance=1.9cm,
+  d/.style={draw,align=center,inner sep=2.5pt,minimum height=8mm}]
+\node[d,fill=cR!10] (B) {vivős sáv\\$B=20$ MHz};
+\node[d,right=of B] (R) {jelzési sebesség\\$R_s$ [Bd]};
+\node[d,right=of R] (v) {bruttó bitsebesség\\$v_{\text{bruttó}}$ [bit/s]};
+\node[d,right=of v,fill=cE!10] (n) {nettó bitsebesség\\$v_{\text{nettó}}$ [bit/s]};
+\draw[-{Stealth}] (B)--node[above]{$\div(1+\alpha)$}(R);
+\draw[-{Stealth}] (R)--node[above]{$\times\ld M$}(v);
+\draw[-{Stealth}] (v)--node[above]{$\times k/n$}(n);
+\end{tikzpicture}\end{center}
+\scriptsize Zöld: adat, piros: keresett. Minden nyílon egy képlet az 1.~oldalról. A $B=(1+\alpha)R_s$ képletet kell \emph{rendezni} $R_s$-re, ez a lépés csúszott el a vizsgán. A kód csak a végén jön be, mert a csatorna a kódolt biteket viszi.
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{Feltevés:} $\alpha=1$ (100\,\%-os lekerekítés, ez a legnagyobb sávigény, így biztosan belefér a 20~MHz-be). Ezt a megoldás elejére le kell írni.\par\smallskip
+\textbf{1) Jelzési sebesség.} \textbf{Képlet:} $B=(1+\alpha)R_s$.
+\textbf{Rendezve:} $R_s=\dfrac{B}{1+\alpha}$.
+\textbf{Behelyettesítés:} $R_s=\dfrac{20\un{MHz}}{1+1}$.
+\textbf{Számolva:} $R_s=10$~MBd.\par
+\textbf{2) Bruttó bitsebesség.} \textbf{Képlet:} $v=R_s\ld M$.
+\textbf{Behelyettesítés:} $v_{\text{bruttó}}=10\un{MBd}\cdot\ld16=10\cdot4$.
+\textbf{Számolva:} $v_{\text{bruttó}}=40$~Mbit/s.\par
+\textbf{3) Nettó bitsebesség.} \textbf{Képlet:} $v_{\text{nettó}}=\dfrac kn\,v_{\text{bruttó}}$.
+\textbf{Behelyettesítés:} $v_{\text{nettó}}=\dfrac{100}{160}\cdot40\un{Mbit/s}$.
+\textbf{Számolva:} $v_{\text{nettó}}=\mathbf{25}$~\textbf{Mbit/s}.\par\smallskip
+\textbf{Egy képletben:} $v_{\text{nettó}}=\dfrac kn\cdot\ld M\cdot\dfrac{B}{1+\alpha}$. Más feltevéssel:
+
+\smallskip
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lccccc@{}}
+$\alpha$ & 0 & 0,2 & 0,25 & 0,5 & 1\\\hline
+$R_s$ [MBd] & 20 & 16,67 & 16 & 13,33 & 10\\
+$v_{\text{bruttó}}$ [Mbit/s] & 80 & 66,67 & 64 & 53,33 & 40\\
+$v_{\text{nettó}}$ [Mbit/s] & 50 & 41,67 & 40 & 33,33 & 25\\
+\end{tabular}
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item \textbf{A vizsgán ez történt:} a hallgató $\alpha=1$-et feltett (ez jó), de a sávképletet rosszul rendezte: $T=0{,}025\,\mu$s-ot kapott $0{,}1\,\mu$s helyett, ezért 160 és 100~Mbit/s jött ki 40 és 25 helyett. A 2 pontból 1-et kapott.
+\item Ellenőrizd a nagyságrendet: 16-QAM legfeljebb 4~bit/s/Hz-et ad ($\alpha=0$), tehát 20~MHz-en legfeljebb 80~Mbit/s bruttó. 160~Mbit/s ennél több, tehát biztosan hibás.
+\item QAM vivős jel, ezért $B=(1+\alpha)R_s$, nem a fele. A fele az alapsávi (PAM) jelé (8. téma).
+\item A kódsebesség $k/n$, nem $n/k$: a nettó mindig \emph{kisebb} a bruttónál.
+\item Ugyanez a lánc a DVB-C csatornaszám-feladatokban is (11A): ott a végén még a csatornánkénti sebességgel osztasz.
+\end{itemize}
+\end{figyelj}
+
+\begin{tipusok}{Mit vigyél tovább: a „hány bit/s fér el?” típus mindig így megy}\scriptsize
+Sáv $\to$ jelzési sebesség ($\div(1+\alpha)$, alapsávban még $\times2$) $\to$ bitsebesség ($\times\ld M$) $\to$ nettó ($\times k/n$, vagy RS-kódnál $\times188/204$) $\to$ csatornaszám ($\div$ egy csatorna sebessége, lefelé kerekítve). Visszafelé ugyanezek a lépések fordított művelettel.
+\end{tipusok}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $M$ a pontok száma, $\ld M$ bit egy szimbólumban, $\alpha$ lekerekítés, $B$ a vivős jel sávszélessége, $R_s$ jelzési sebesség (szimbólum/s, baud), $T=1/R_s$ jelzési idő, $v_{\text{bruttó}}$ a csatornán menő kódolt bitsebesség, $v_{\text{nettó}}$ a hasznos bitsebesség, $n$ a kódszó hossza, $k$ a hasznos bitek száma egy kódszóban, $k/n$ kódsebesség. RS: Reed-Solomon-kód. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \VA{} mi döntjük el, \KE{} ezt kérdezik.\par}
+\end{oldal}

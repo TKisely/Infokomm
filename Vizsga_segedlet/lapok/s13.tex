@@ -1,0 +1,206 @@
+% 13. téma segédlet: VoIP (csomagok, sávszélesség, késleltetés)
+% Források: Kidolgozott_feladatok/lapok/t13.tex, Felkeszito_vizsga/temak/t13.tex, gyakorlati tankönyv 2. szakasz 10. fejezet (13. gyakorlat),
+% nagy tankönyv 13. fejezet (428-453. oldal), 5-ösöm 29. oldal (5o_29_2), ALL-IN 2020.06.02. Q6.
+
+\begin{oldal}{13}{VoIP: csomagok, sávszélesség, késleltetés}{1}{mennyiségek és képletek}
+
+\begin{resz}{Melyik sebesség, melyik hossz? Ebben a témában ezek keverednek}
+\begin{jeltabla}
+\jm{$v_s$}{kodek (forrás) bitsebessége}{a beszédkódoló kimenete, fejrészek nélkül. G.711: 64~kbit/s, G.729: 8~kbit/s.}{bit/s}
+\jm{$l_{sz}$}{szegmens hossza}{a kodek ennyi bájtot ad egy beszédszeletből. A feladat bájtban adja, a sebesség bitben van: $\times8$.}{bájt}
+\jm{$t_{sz}$}{szegmens ideje}{ennyi beszédet tartalmaz egy szegmens, például 10~ms.}{s}
+\jm{$n$}{szegmensek csomagonként}{hány szegmens kerül egy csomagba.}{1}
+\jm{$t_p$}{csomagolási idő}{$n\,t_{sz}$: ennyit vár az adó, mire egy csomag megtelik. Ez késleltetés.}{s}
+\jm{$v_{cs}$}{csomagsebesség}{másodpercenként ennyi csomag indul. Nem bit/s.}{1/s}
+\jm{$l_f$}{fejrészek összesen}{IP 20, UDP 8, RTP 12 bájt, plusz a 2. réteg fejrésze. A feladat többnyire összesítve adja.}{bájt}
+\jm{$B_c$}{hívásonkénti sávszélesség}{a hálózaton egy irányban menő bitsebesség a fejrészekkel együtt. Ezt kérdezik a „VoIP-csatorna bitsebessége” néven is.}{bit/s}
+\jm{$\delta$, $\delta_{\max}$}{egyirányú késleltetés, korlát}{a szájtól a fülig eltelt idő. Kb. 150~ms alatt észrevétlen.}{s}
+\jm{$\gamma$, $d$, $v_k$}{terjedési idő, távolság, terjedési sebesség}{a jel útja a kábelben, $v_k\approx2\cdot10^8$~m/s.}{s, m, m/s}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{A számolási lánc: a kodektől a hívás sávszélességéig}
+\begin{center}\begin{tikzpicture}[font=\scriptsize,d/.style={draw,align=center,inner sep=2pt,minimum height=8mm}]
+\node[d] (a) at (0,0) {kodek\\$v_s$ [bit/s]};
+\node[d] (b) at (3.9,0) {szegmens\\$l_{sz}$ [bájt], $t_{sz}$ [s]};
+\node[d] (c) at (7.9,0) {csomag\\$n\,l_{sz}+l_f$ [bájt]};
+\node[d] (e) at (12,0) {csomagsebesség\\$v_{cs}=\frac{1}{n\,t_{sz}}$};
+\node[d,fill=cE!10] (f) at (12,-1.6) {sávszélesség\\$B_c=8(n\,l_{sz}+l_f)\,v_{cs}$};
+\draw[{Stealth}-{Stealth}] (a)--node[above]{$8l_{sz}=v_st_{sz}$}(b);
+\draw[-{Stealth}] (b)--node[above]{$\times n$, $+l_f$}(c);
+\draw[-{Stealth}] (c)--node[above]{$n\,t_{sz}$-nként}(e);
+\draw[-{Stealth}] (e)--node[right]{$\times$ csomag bitben}(f);
+\end{tikzpicture}\end{center}
+A három adatból ($v_s$, $l_{sz}$, $t_{sz}$) kettőt kapsz, a harmadik a $8l_{sz}=v_st_{sz}$ összefüggésből jön. Utána a csomagsebesség, végül a sávszélesség.
+\end{resz}
+
+\begin{resz}{Képletek: mit kell fejből tudni, és mi jön belőle}
+\begin{keplettabla}
+\kp{8\,l_{sz}=v_s\,t_{sz}}{\FB}{egy szegmens bitjei: a kodek sebessége szorozva a szegmens idejével. Ebből bármelyik kiszámolható.}
+\kp{v_{cs}=\frac{1}{n\,t_{sz}}=\frac{v_s}{8\,n\,l_{sz}}}{\LV}{egy csomag $n\,t_{sz}$ időnként indul.}
+\kp{B_c=8\,(n\,l_{sz}+l_f)\,v_{cs}}{\FB}{a hívás sávszélessége: egy csomag bitjei szorozva a csomagsebességgel.}
+\kp{\frac{B_c}{v_s}=1+\frac{l_f}{n\,l_{sz}}}{\LV}{a fejrész szorzója: minél több szegmens van egy csomagban, annál kisebb.}
+\kp{l_f=l_{L2}+20+8+12\ \text{bájt}}{\FB\Hj}{IP, UDP, RTP fejrész. Ha a feladat csak „fejrészeket” mond összeg nélkül, ezt kell tudni.}
+\kp{v_s=64\ \text{kbit/s (G.711)},\quad8\ \text{kbit/s (G.729)}}{\FB\Hj}{a két leggyakoribb kodek. Ha a feladat csak a nevét írja, a sebességet tudni kell.}
+\kp{\delta=t_p+t_{\text{kódolás}}+\gamma+t_{\text{sor}}+t_{\text{dekódolás}}}{\LV}{az egyirányú késleltetés részei: csomagolás, kódolás, terjedés, sorban állás, dekódolás.}
+\kp{\gamma=\frac{d}{v_k},\qquad\delta\le150\ \text{ms}}{\FB}{terjedési idő és a beszélgetéshez elfogadható korlát.}
+\end{keplettabla}
+\end{resz}
+\end{oldal}
+
+\begin{oldal}{13}{VoIP: csomagok, sávszélesség, késleltetés}{2}{feladattípusok, döntések, buktatók, fogalmak}
+
+\begin{tipusok}{Melyik feladattípus? Ismerd fel a szövegből, és így kezdj}
+\begin{tipustabla}
+\tp{„$x$ byte-os szegmens”, „$y$ ms”, „fejrész”, „forrássebesség”}{kodek és csomag}{$v_s=8l_{sz}/t_{sz}$, $v_{cs}=1/(n\,t_{sz})$, $B_c=8(n\,l_{sz}+l_f)v_{cs}$.}{13A, NT 437., 438.}
+\tp{„egy csomagba két (négy) szegmens”, „hogyan változik”}{több szegmens egy csomagban}{Ugyanaz, $n$ más. A forrássebesség nem változik, a csomagsebesség és a sáv csökken, a késleltetés nő.}{13A, NT 435., 438.}
+\tp{„G.711”, „G.729”, „G.723.1”, csak a kodek neve}{kodekes sávszélesség}{A kodek sebességét tudni kell, utána ugyanaz a lánc.}{13A kieg., NT 443.}
+\tp{„+10\,\% vezérlés”, „átlagos kodekkel”}{becslés többlettel}{A kiszámolt $B_c$-t szorozd 1,1-gyel, vagy írd le, mit veszel átlagnak.}{13A kieg., 14B}
+\tp{„késleltetés legfeljebb”, „kódolási és csomagolási idő”, „sorban állás”}{késleltetési korlát}{Add össze a részeket. Ha korlát van, $n$-et ebből határozod meg.}{13B kieg., NT 444.}
+\tp{„passzív monitorozás”, „mit lát a mérő”}{mérés a hálózaton}{Csomagszám, csomagméret, időzítés: ezekből a kodek és $n$ visszafejthető.}{13B}
+\tp{„fair queuing”, „WFQ”, „IP feletti média”}{elméleti kérdés}{Ütemezés: minden folyam egyenlő (súlyozott) részt kap a kimenetből.}{NT 436.}
+\end{tipustabla}
+{\scriptsize\color{keret}NT: a nagy tankönyv (Nyomtatasra mappa, „2 Nagy tankönyv” fájl) oldalszáma. 13A, 13B, 14B: a kidolgozott feladatok lapjai.\par}
+\end{tipusok}
+
+\begin{dont}{Ugyanaz a kérdés, más képlet: mi dönti el, melyik kell?}\scriptsize
+\pont
+\item \textbf{„Bitsebesség” melyik?} A „forrássebesség” a kodeké ($v_s$). A „VoIP-csatorna bitsebessége” vagy „hívásonkénti sávszélesség” a fejrészekkel együtt ($B_c$). A kettő között gyakran 1,5\ldots5-szörös a különbség.
+\item \textbf{Csomagsebesség vagy bitsebesség?} A csomagsebesség csomag/s, nem bit/s. 50 csomag/s helyett „50 bps” hiba.
+\item \textbf{Több szegmens egy csomagban:} a fejrész ritkábban jön, ezért kisebb a sáv, de nagyobb a csomagolási késleltetés, és egy elveszett csomag több beszédet visz el. A kérdés „milyen hátránnyal járna”: a késleltetés és a vesztés.
+\item \textbf{Egy irány vagy kettő?} $B_c$ egy irány. Ha a feladat a teljes hívást kérdezi mindkét irányban, a kétszerese.
+\end{itemize}
+\end{dont}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A szegmenst bájtban adják, a sebesség bit/s-ban van: mindig $\times8$.
+\item A fejrészt csomagonként egyszer kell hozzáadni, nem szegmensenként.
+\item A forrássebesség nem függ attól, hány szegmens megy egy csomagba.
+\item A 2020-as vizsgán a hallgató a csomagsebességet bit/s-ban adta, a sávszélességet a csomagsebesség kétszereseként: 3 pontból 1.
+\end{itemize}
+\end{figyelj}
+
+\begin{hdoboz}\scriptsize
+\textbf{G.711: 64~kbit/s, G.729: 8~kbit/s.} \textbf{IP 20, UDP 8, RTP 12 bájt.} \textbf{Egyirányú késleltetés kb. 150~ms alatt.} A 13. gyakorlat tanítja (ott G.729-cel, két szegmenssel 26,8~kbit/s jött ki), a vizsga a kodeket sokszor csak névvel adja.
+\end{hdoboz}
+
+\begin{resz}{Fogalmak egy mondatban}
+\begin{minipage}[t]{.495\linewidth}\scriptsize
+\fog{VoIP}{beszédátvitel IP-hálózaton, csomagokban.}
+\fog{Kodek}{a beszédet bitfolyammá kódoló és visszaalakító eljárás (G.711, G.729).}
+\fog{Szegmens}{a kodek egy adag kimenete, egy rövid beszédszelet.}
+\fog{RTP, UDP, IP}{valós idejű szállítás (sorszám, időbélyeg), kapcsolat nélküli szállítás, hálózati címzés.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}\scriptsize
+\fog{Késleltetésingadozás (jitter)}{a csomagok nem egyforma idő alatt érnek át. A vevő pufferrel egyenlíti ki.}
+\fog{Csomagvesztés}{elveszett csomag, egy csomagnyi beszéd kimarad.}
+\fog{Fair queuing (WFQ)}{a kimeneti sorból minden folyam (súlyozva) egyenlő részt kap.}
+\fog{Visszhang}{a saját hang késve visszajön. Nagy késleltetésnél zavaró, visszhangtörlő kell.}
+\end{minipage}
+\end{resz}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $v_s$ kodek sebessége, $l_{sz}$ szegmens hossza, $t_{sz}$ szegmens ideje, $n$ szegmensek csomagonként, $t_p$ csomagolási idő, $v_{cs}$ csomagsebesség, $l_f$ fejrészek, $l_{L2}$ 2. réteg fejrésze, $B_c$ hívásonkénti sávszélesség, $\delta$ késleltetés, $\gamma$ terjedési idő, $d$ távolság, $v_k$ terjedési sebesség, $t_{\text{sor}}$ sorban állás. IP, UDP, RTP: internet-, szállítási és valós idejű protokoll.\par}
+\end{oldal}
+
+\begin{oldal}{13}{VoIP: csomagok, sávszélesség, késleltetés}{3}{egy vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (vizsgafeladat az 5-ösöm 29. oldaláról, NT 437.)}\small
+Egy VoIP-hívásban 16~kbit/s-os kodeket használunk, csomagonként egy 20~byte-os beszédszegmens van, a csomagfejrészek összesen 66~byte-ot tesznek ki. a)~Mekkora a csomagsebesség? b)~Mekkora a hívásonkénti sávszélesség? c)~Mi korlátozza, hogy egy csomagba több szegmenst tegyünk?
+{\scriptsize\color{keret}(A szöveg az átirat alapján szerkesztett.)}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„VoIP”, „kodek”, „szegmens”, „fejrész”, „csomagsebesség”:} VoIP (13. téma), az 1.~oldal lánca.
+\item \textbf{Mi van megadva a háromból?} $v_s$ és $l_{sz}$ igen, $t_{sz}$ nem. Azt a $8l_{sz}=v_st_{sz}$ összefüggésből kapod.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„16~kbit/s-os kodeket”}{a forrás bitsebessége, fejrész nélkül}{$v_s=16$~kbit/s}{\AD}
+\ov{„csomagonként egy \ldots{} szegmens”}{egy szegmens megy egy csomagba}{$n=1$}{\AD}
+\ov{„20~byte-os beszédszegmens”}{egy szegmens hossza bájtban}{$l_{sz}=20$~bájt $=160$~bit}{\AD, \SZ}
+\ov{„csomagfejrészek összesen 66~byte”}{minden fejrész együtt, csomagonként}{$l_f=66$~bájt}{\AD}
+\ov{(nincs a szövegben)}{egy szegmens ideje}{$t_{sz}=10$~ms}{\SZ}
+\ov{„csomagsebesség”}{csomag/s}{$v_{cs}$}{\KE}
+\ov{„hívásonkénti sávszélesség”}{a hálózaton egy irányban, fejrésszel}{$B_c$}{\KE}
+\ov{„mi korlátozza”}{a több szegmens hátránya}{}{\KE{} (magyarázat)}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Írd fel a láncot, és jelöld, mi van meg}\scriptsize
+A lánc: $v_s\to t_{sz}\to v_{cs}\to B_c$. Megvan $v_s$ és $l_{sz}$, ezért először a szegmens idejét számold: ebből jön a csomagsebesség. Csak utána add hozzá a fejrészt.
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{Szegmens ideje.} \textbf{Képlet:} $8\,l_{sz}=v_s\,t_{sz}$. \textbf{Rendezve:} $t_{sz}=\dfrac{8\,l_{sz}}{v_s}$. \textbf{Behelyettesítés:} $t_{sz}=\dfrac{8\cdot20}{16\,000}\un{s}$. \textbf{Számolva:} $t_{sz}=10$~ms.\par
+\textbf{a) Csomagsebesség.} \textbf{Képlet:} $v_{cs}=\dfrac{1}{n\,t_{sz}}$. \textbf{Behelyettesítés:} $v_{cs}=\dfrac{1}{1\cdot0{,}01\un{s}}$. \textbf{Számolva:} $v_{cs}=\mathbf{100}$~\textbf{csomag/s}.\par
+\textbf{b) Sávszélesség.} \textbf{Képlet:} $B_c=8\,(n\,l_{sz}+l_f)\,v_{cs}$. \textbf{Behelyettesítés:} $B_c=8\cdot(20+66)\cdot100$. \textbf{Számolva:} $B_c=68\,800$~bit/s $=\mathbf{68{,}8}$~\textbf{kbit/s}. Ez a kodek sebességének 4,3-szerese: a fejrész nagyobb, mint a beszéd.\par
+\textbf{c) A korlát.} Több szegmenssel kevesebb fejrész jut a beszédre, de a csomag csak akkor indulhat, ha minden szegmense elkészült: minden további szegmens 10~ms-mal növeli a késleltetést. Egy elveszett csomag is több beszédet visz el. A teljes egyirányú késleltetésnek kb. 150~ms alatt kell maradnia.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A fejrész itt nagyobb a szegmensnél ($66>20$ bájt). Ezért éri meg több szegmenst tenni egy csomagba, amíg a késleltetés engedi.
+\item A $t_{sz}$-t nem adják meg, mégis kell: a csomagsebességhez ez a kulcs.
+\item A c) nem számolós kérdés, de két okot várnak: a késleltetést és a csomagvesztés hatását.
+\end{itemize}
+\end{figyelj}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $v_s$ kodek sebessége, $l_{sz}$ szegmens hossza, $t_{sz}$ szegmens ideje, $n$ szegmensek csomagonként, $l_f$ fejrészek, $v_{cs}$ csomagsebesség, $B_c$ hívásonkénti sávszélesség. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
+\end{oldal}
+
+\begin{oldal}{13}{VoIP: csomagok, sávszélesség, késleltetés}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (Moodle-vizsga, 2020.06.02., Q6, 3 pont, ALL-IN 14. oldal, NT 435.)}\small
+Vállalati VoIP, G.711-változat: 10~ms-os beszédszegmensekből 80~byte-os adat keletkezik, egy csomagba két szegmens kerül, a fejrészek összesen 47~byte-ot tesznek ki. a)~Mekkora a csomagsebesség? b)~Mekkora a VoIP-csatorna bitsebessége? c)~Milyen hátránnyal járna, ha egy csomagba négy 10~ms-os szegmens kerülne?
+{\scriptsize\color{keret}(A szöveg az átirat alapján szerkesztett.)}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„VoIP”, „G.711”, „szegmens”, „fejrész”:} VoIP (13. téma).
+\item \textbf{Mindhárom alapadat megvan?} $l_{sz}$ és $t_{sz}$ igen, $v_s$-t ebből számolod (vagy tudod: G.711 64~kbit/s, ez ellenőrzés).
+\item \textbf{„VoIP-csatorna bitsebessége”:} ez a fejrésszel együtt értett $B_c$, nem a kodek sebessége.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből?}
+\begin{olvasotabla}
+\ov{„G.711-változat”}{a kodek neve, 64~kbit/s-os}{$v_s=64$~kbit/s}{H, ellenőrzés}
+\ov{„10~ms-os beszédszegmensekből”}{egy szegmens ideje}{$t_{sz}=10$~ms}{\AD}
+\ov{„80~byte-os adat”}{egy szegmens hossza}{$l_{sz}=80$~bájt}{\AD}
+\ov{„egy csomagba két szegmens”}{szegmensek csomagonként}{$n=2$}{\AD}
+\ov{„a fejrészek összesen 47~byte”}{minden fejrész együtt}{$l_f=47$~bájt}{\AD}
+\ov{„csomagsebesség”, „VoIP-csatorna bitsebessége”}{csomag/s, és a fejrésszel együtt menő bit/s}{$v_{cs}$, $B_c$}{\KE}
+\ov{„négy 10~ms-os szegmens”}{összehasonlítás $n=4$-gyel}{$n=4$}{\AD}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Ellenőrizd a kodeket, aztán a lánc}\scriptsize
+Előbb nézd meg, egyezik-e az adat a kodekkel: $8\cdot80/0{,}01=64\,000$~bit/s, ez a G.711. Utána a csomag $n\,t_{sz}=20$~ms-onként indul, és $2\cdot80+47$ bájtos.
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{Ellenőrzés.} \textbf{Képlet:} $v_s=\dfrac{8\,l_{sz}}{t_{sz}}$. \textbf{Behelyettesítés:} $v_s=\dfrac{8\cdot80}{0{,}01\un{s}}$. \textbf{Számolva:} $v_s=64$~kbit/s, valóban G.711.\par
+\textbf{a) Csomagsebesség.} \textbf{Képlet:} $v_{cs}=\dfrac{1}{n\,t_{sz}}$. \textbf{Behelyettesítés:} $v_{cs}=\dfrac{1}{2\cdot0{,}01\un{s}}$. \textbf{Számolva:} $v_{cs}=\mathbf{50}$~\textbf{csomag/s}.\par
+\textbf{b) Bitsebesség.} \textbf{Képlet:} $B_c=8\,(n\,l_{sz}+l_f)\,v_{cs}$. \textbf{Behelyettesítés:} $B_c=8\cdot(2\cdot80+47)\cdot50$. \textbf{Számolva:} $B_c=82\,800$~bit/s $=\mathbf{82{,}8}$~\textbf{kbit/s}.\par
+\textbf{c) Négy szegmens.} \textbf{Behelyettesítés:} $v_{cs}=\dfrac{1}{4\cdot0{,}01}=25$~csomag/s, $B_c=8\cdot(4\cdot80+47)\cdot25$. \textbf{Számolva:} $B_c=73{,}4$~kbit/s. A sáv kicsit csökken, de a \textbf{hátrány}: a csomagolási késleltetés 20~ms helyett 40~ms, és egy elveszett csomag 40~ms beszédet visz el.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item \textbf{A vizsgán ez történt:} a hallgató a csomagsebességet „50 bps”-nek írta, a b)-re a csomagsebesség kétszeresét (100 bps), a c)-re azt, hogy a csomagsebesség felére csökken. 3 pontból 1-et kapott: a c)-ben a \emph{hátrányt} kérdezték, az pedig a késleltetés.
+\item A „VoIP-csatorna bitsebessége” nem 64~kbit/s: a fejrész is benne van.
+\item A „hátrány” kérdésre a sávszélesség csökkenése nem válasz, az előny.
+\end{itemize}
+\end{figyelj}
+
+\begin{tipusok}{Mit vigyél tovább: minden VoIP-feladat ugyanez a négy sor}\scriptsize
+$8l_{sz}=v_st_{sz}$ (a hiányzó harmadik), $v_{cs}=1/(n\,t_{sz})$, $B_c=8(n\,l_{sz}+l_f)v_{cs}$, és a késleltetés $n\,t_{sz}$-vel nő. Ha $n$ változik, csak az utolsó kettőt számold újra.
+\end{tipusok}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $v_s$ kodek sebessége, $l_{sz}$ szegmens hossza, $t_{sz}$ szegmens ideje, $n$ szegmensek csomagonként, $l_f$ fejrészek, $v_{cs}$ csomagsebesség, $B_c$ a VoIP-csatorna bitsebessége. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik, H: fejből kell tudni.\par}
+\end{oldal}

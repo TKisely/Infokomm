@@ -1,0 +1,237 @@
+% 10. téma segédlet: hang, hallás, kép, látás
+% Források: Kidolgozott_feladatok/lapok/t10.tex, Felkeszito_vizsga/temak/t10.tex, gyakorlati tankönyv 2. szakasz 6. fejezet (9. gyakorlat),
+% nagy tankönyv 10. fejezet (342-369. oldal), 5-ösöm 22. oldal (5o_22_3), ALL-IN 2020.05.26. Q5, 2022.05.24. 3. feladat.
+
+\begin{oldal}{10}{hang, hallás, kép, látás}{1}{mennyiségek és képletek}
+
+\begin{resz}{Hang: melyik szint, melyik egység? Ebben a témában ezek keverednek}
+\begin{jeltabla}
+\jm{$p$, $p_\mathrm{eff}$}{hangnyomás, effektív értéke}{a levegő nyomásának ingadozása a légköri nyomás körül. A szintet az effektív értékből számoljuk.}{Pa}
+\jm{$p_0$}{vonatkoztatási hangnyomás}{a hallásküszöb 1~kHz-en: $20\,\mu$Pa. Ehhez mérjük a hangnyomásszintet.}{Pa}
+\jm{$I$}{hangintenzitás}{egységnyi felületen átáramló hangteljesítmény. A nyomás négyzetével arányos.}{W/m$^2$}
+\jm{$I_0$}{vonatkoztatási intenzitás}{a hallásküszöb intenzitása: $10^{-12}$~W/m$^2$.}{W/m$^2$}
+\jm{$L$ (vagy $L_p$, SPL)}{hangnyomásszint}{a fizikai erősség decibelben. Mérőműszerrel mérhető, nem függ a hallgatótól.}{dB}
+\jm{$L_N$}{hangosságszint}{az érzett hangosság. Annyi phon, ahány dB-es az ugyanolyan hangosnak hallott 1~kHz-es hang.}{phon}
+\jm{$P$ ($P_v$, $P_h$)}{teljesítmény}{a hangszóróra adott villamos, illetve a kisugárzott hangteljesítmény.}{W}
+\jm{$\eta$}{hatásfok}{a kisugárzott és a felvett teljesítmény aránya.}{1}
+\jm{$r$}{távolság}{a hangforrástól mért távolság. Kétszer messzebb 6~dB-lel kisebb szint.}{m}
+\jm{$f$}{frekvencia}{a hang hangmagassága. A phon és a dB csak 1~kHz-en egyezik.}{Hz}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{Kép és szín jelei}
+\begin{jeltabla}
+\jm{$R$, $G$, $B$}{vörös, zöld, kék}{a három alapszín erőssége, 0 (nincs) és 1 (teljes) között.}{0\ldots1}
+\jm{$Y$}{világossági jel}{a fekete-fehér kép: a három alapszín láthatóság szerint súlyozott összege.}{0\ldots1}
+\jm{$C_b$, $C_r$}{színkülönbségi jelek}{$B-Y$ és $R-Y$. Szürke és fehér színeknél mindkettő 0.}{$-1\ldots1$}
+\jm{$n_s$, $n_o$, $f_k$}{sorok, oszlopok, képfrekvencia}{a kép felbontása és a másodpercenkénti képek száma.}{1, 1, 1/s}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{A számolási lánc: szint, arány, teljesítmény}
+\begin{center}\begin{tikzpicture}[font=\scriptsize,d/.style={draw,align=center,inner sep=2pt,minimum height=7mm}]
+\node[d] (p) at (0,0) {hangnyomás\\$p$ [Pa]};
+\node[d] (L) at (4.6,0) {hangnyomásszint\\$L$ [dB]};
+\node[d] (I) at (9.2,0) {intenzitás, teljesítmény\\$I$ [W/m$^2$], $P$ [W]};
+\node[d] (N) at (4.6,-1.5) {hangosság\\$L_N$ [phon]};
+\draw[{Stealth}-{Stealth}] (p)--node[above]{$20\lg\frac{p}{p_0}$}(L);
+\draw[{Stealth}-{Stealth}] (L)--node[above]{$10\lg\frac{I}{I_0}$}(I);
+\draw[-{Stealth}] (L)--node[right,align=left]{1~kHz-en egyenlő,\\máshol görbéről}(N);
+\end{tikzpicture}\end{center}
+Nyomásnál 20-as, teljesítménynél és intenzitásnál 10-es szorzó. Ha két szint különbségét kérdezik, a vonatkoztatási érték kiesik: $L_2-L_1=10\lg\frac{P_2}{P_1}$.
+\end{resz}
+
+\begin{resz}{Képletek: mit kell fejből tudni, és mi jön belőle}
+\begin{keplettabla}
+\kp{L=20\lg\frac{p_\mathrm{eff}}{p_0}=10\lg\frac{I}{I_0}}{\FB}{definíció. A kettő ugyanaz, mert $I\propto p^2$.}
+\kp{p_0=20\,\mu\mathrm{Pa},\qquad I_0=10^{-12}\ \mathrm{W/m^2}}{\FB\Hj}{a hallásküszöb. Van feladat, amely megadja, és van, amely nem.}
+\kp{\text{fájdalomküszöb: }120\ \mathrm{dB}}{\FB\Hj}{a vizsgafeladat csak a nevét mondja. A 2020-as hallgatói megoldás 123~dB-lel számolt, a kidolgozások 120-szal.}
+\kp{\frac{P_2}{P_1}=10^{(L_2-L_1)/10}}{\LV}{az első sorból: két szint különbsége teljesítményarány. 3~dB kétszeres, 10~dB tízszeres.}
+\kp{\frac{p_2}{p_1}=10^{(L_2-L_1)/20}}{\LV}{ugyanez nyomásra: 6~dB kétszeres, 20~dB tízszeres nyomás.}
+\kp{I=\frac{P_h}{4\pi r^2},\qquad L_2=L_1-20\lg\frac{r_2}{r_1}}{\LV}{gömbhullám: a teljesítmény a gömbfelületen oszlik el, ezért kétszeres távolság 6~dB-lel kisebb szint.}
+\kp{L_N=L\quad\text{(1 kHz-en)}}{\FB}{a phon definíciója. A hallásküszöbön $L_N=0$~phon. Más frekvencián az izofon (Fletcher-Munson) görbéről olvasod le.}
+\kp{Y=0{,}3R+0{,}59G+0{,}11B}{\FB\Hj}{a világossági jel súlyai, a szem zöldre a legérzékenyebb. A feladat nem adja meg.}
+\kp{C_b=B-Y,\qquad C_r=R-Y}{\FB}{a színkülönbségi jelek definíciója.}
+\kp{R=Y+C_r,\ B=Y+C_b,\ G=\frac{Y-0{,}3R-0{,}11B}{0{,}59}}{\LV}{az előző két sorból visszafelé. Ezzel számolod ki, milyen színt mutat a TV.}
+\kp{N_s=n^3,\quad v=n_sn_of_k\,b}{\LV}{színek száma $n$ szintű komponensekkel, és a nyers képi bitsebesség ($b$ bit képpontonként).}
+\end{keplettabla}
+\end{resz}
+\end{oldal}
+
+\begin{oldal}{10}{hang, hallás, kép, látás}{2}{feladattípusok, döntések, buktatók, fogalmak}
+
+\begin{tipusok}{Melyik feladattípus? Ismerd fel a szövegből, és így kezdj}
+\begin{tipustabla}
+\tp{„hangszóróra 1~W-ot vezetve 93~dB”, „mekkora teljesítmény kell”}{teljesítmény a szintből}{Szintkülönbség, majd $P_2/P_1=10^{\Delta L/10}$. A célszintet (fájdalomküszöb) neked kell tudni.}{NT 343.}
+\tp{„$x$ méterre ennyi dB”, „a terem végén”, „mikrofon”}{szint a távolsággal}{$L_2=L_1-20\lg(r_2/r_1)$. Ha intenzitás kell: $I=I_0\cdot10^{L/10}$.}{10A, NT 349.}
+\tp{„hány phon”, „éppen hallható”, „1~kHz-re csökkentve”}{hangosság}{1~kHz-en phon = dB. Éppen hallható: 0~phon. Más frekvencián a görbe.}{10A kieg. a), NT 344.}
+\tp{„melyik a leghangosabb”, Fletcher-Munson}{hangosság összevetése}{Nézd meg, mennyivel van az adott frekvencián a hallásküszöb felett.}{10A kieg. b), NT 348.}
+\tp{„a hallásküszöb 1000-szerese”, „120~dB-hez mekkora hangnyomás”}{nyomás és szint}{Nyomásnál 20-as szorzó: 1000-szeres nyomás 60~dB.}{NT 345., 346.}
+\tp{„$Y$, $C_b$, $C_r$ adott”, „milyen szín dominál”}{szín visszafejtése}{$R=Y+C_r$, $B=Y+C_b$, utána $G$ az $Y$ képletéből.}{10B, NT 353.}
+\tp{„felcseréljük a kábelt”, „fekete-fehér TV-n”, „melyik a legsötétebb”}{szín és világosság}{Számold ki $Y$-t mindegyik színre. Fekete-fehér TV csak $Y$-t mutat.}{NT 350., 355.}
+\tp{„komponensenként 1 bit”, „hány szín”}{színek száma}{$N_s=n^3$, rendezd a színeket $Y$ szerint.}{10B kieg., NT 351.}
+\tp{„metamer”, „fúziós frekvencia”, „váltott soros”, „elfedés”}{elméleti kérdés}{Egy-két mondat a fogalmakból (lent).}{NT 352., 362.}
+\end{tipustabla}
+{\scriptsize\color{keret}NT: a nagy tankönyv (Nyomtatasra mappa, „2 Nagy tankönyv” fájl) oldalszáma. 10A, 10B: a kidolgozott feladatok lapjai.\par}
+\end{tipusok}
+
+\begin{dont}{Ugyanaz a kérdés, más képlet: mi dönti el, melyik kell?}\scriptsize
+\pont
+\item \textbf{10-es vagy 20-as szorzó?} Ha teljesítményről (W) vagy intenzitásról (W/m$^2$) van szó, 10. Ha nyomásról (Pa) vagy feszültségről, 20. A dB-szám ugyanaz, csak az arány más: 20~dB százszoros teljesítmény, de tízszeres nyomás.
+\item \textbf{dB vagy phon?} A dB a mért érték, a phon az érzet. 1~kHz-en számértékben egyenlők. 100~Hz-en a 109~dB-es hang kevesebb phon, mert ott a fül kevésbé érzékeny.
+\item \textbf{Távolság:} pontszerű forrásnál a szint $20\lg(r_2/r_1)$-gyel csökken. Ha a feladat mást mond (zárt terem, visszaverődés), azt kell követni.
+\item \textbf{Szín:} ha $C_b$ és $C_r$ adott, mindig $R$-t és $B$-t számold először, a $G$ csak utána jön az $Y$ képletéből.
+\end{itemize}
+\end{dont}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A phon csak 1~kHz-en egyenlő a dB-lel. A „93~dB, tehát 93~phon” csak akkor igaz, ha a hang 1~kHz-es, és arra az esetre, amelyet kérdeznek.
+\item A dB-különbségből arányt bontással számolj: $27=30-3$~dB, vagyis $1000/2=500$.
+\item Szürke és fehér színnél $C_b=C_r=0$. Ha egy feladatban ezek felcserélődnek, a fehér fehér marad.
+\item Az 5-ösöm egyik Cb/Cr feladatában $R=0{,}6$ áll $R=0$ helyett (előjelhiba). Mindig írd ki az előjelet.
+\item A $G$-t nem kell külön megadni: a TV az $Y$-ból számolja, ezért a világosság nem változik, ha csak $C_b$ és $C_r$ romlik el.
+\end{itemize}
+\end{figyelj}
+
+\begin{hdoboz}\scriptsize
+\textbf{$p_0=20\,\mu$Pa, $I_0=10^{-12}$~W/m$^2$, fájdalomküszöb 120~dB, $Y=0{,}3R+0{,}59G+0{,}11B$.} A vizsgafeladatok többsége ezeket nem adja meg, a 9. gyakorlat ezekkel számol. A $p_0$-t néhány feladat megadja (ALL-IN aiD\_8\_5), az $Y$ súlyait egyik sem.
+\end{hdoboz}
+
+\begin{resz}{Fogalmak egy mondatban}
+\begin{minipage}[t]{.495\linewidth}\scriptsize
+\fog{Hallásküszöb}{a legkisebb még hallható hangnyomásszint, frekvenciánként más. 1~kHz-en 0~dB.}
+\fog{Fájdalomküszöb}{az a szint (kb. 120~dB), ahol a hang már fáj.}
+\fog{Izofon (Fletcher-Munson görbe)}{az azonos hangosságúnak hallott hangok szintje a frekvencia függvényében.}
+\fog{Elfedés}{egy erős hang a közelében (időben vagy frekvenciában) megemeli a hallásküszöböt. A hangtömörítés kihasználja.}
+\fog{Pszofometrikus súlyozás}{a zaj mérése a fül frekvenciafüggő érzékenysége szerint.}
+\fog{Láthatósági függvény}{a szem érzékenysége a hullámhossz szerint. Nappal kb. 555~nm-en (zöld) a legnagyobb.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}\scriptsize
+\fog{Metamer színek}{különböző spektrumú fények, amelyeket a szem egyforma színűnek lát.}
+\fog{Additív színkeverés}{fények összeadása, a három alapszín (R, G, B) együtt fehéret ad.}
+\fog{Fúziós frekvencia}{az a villogási frekvencia, amely felett a szem folyamatos képet lát.}
+\fog{Váltott soros letapogatás}{két félképben, előbb a páratlan, aztán a páros sorok. Kisebb sávval csökkenti a villogást.}
+\fog{Színkülönbségi jel}{a színinformáció a világosság nélkül. Kisebb felbontással is átvihető, mert a szem színre kevésbé éles.}
+\fog{Gamma-előtorzítás}{a képcső nemlinearitását az adó előre kiegyenlíti, így nem kell minden vevőben javítani.}
+\end{minipage}
+\end{resz}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $p$ hangnyomás, $p_0$, $I_0$ a hallásküszöb nyomása és intenzitása, $I$ intenzitás, $L$ hangnyomásszint, $L_N$ hangosság, $P$ teljesítmény, $r$ távolság, $f$ frekvencia, $R$, $G$, $B$ alapszínek, $Y$ világosság, $C_b$, $C_r$ színkülönbségi jelek, $n$ szintek száma komponensenként, $N_s$ színek száma.\par}
+\end{oldal}
+
+\begin{oldal}{10}{hang, hallás, kép, látás}{3}{egy vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (vizsgafeladat az 5-ösöm 22. oldaláról, NT 355.)}\small
+Egy TV a DVD-lejátszóval három vezetékpárral ($Y$, $C_b$, $C_r$) van összekötve, $C_b=B-Y$ és $C_r=R-Y$. a)~Milyen színű lesz a menyasszony hófehér ruhája, ha a $C_b$ és a $C_r$ kábelt felcseréljük? b)~Mely színélmények érzéketlenek a cserére? c)~Hogyan változik a világosságérzet, ha eredetileg minden pixelre $C_b=+0{,}7$ és $C_r=-0{,}3$ volt? d)~Milyen színérzetet kelt a képernyő, ha minden pixele $C_b=+0{,}7$, $C_r=-0{,}3$ és $Y=0{,}3$? e)~Hogyan változik az eredetileg paprikavörös képernyő színérzete?
+{\scriptsize\color{keret}(A szöveg az átirat alapján szerkesztett.)}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„$Y$, $C_b$, $C_r$”, „színérzet”, „világosságérzet”:} kép és látás (10. téma), a színes TV jelei.
+\item \textbf{Nincs hang, nincs dB:} az 1.~oldal színes képletei kellenek, a hangos lánc nem.
+\item \textbf{„felcseréljük”:} a TV a $C_b$ helyére $C_r$-t kap és fordítva. A feladat lényege: a TV a kapott jelekből számol vissza színt.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„$C_b=B-Y$ és $C_r=R-Y$”}{a színkülönbségi jelek definíciója. Itt megadják, máskor nem.}{$C_b$, $C_r$}{\AD}
+\ov{„hófehér”}{minden alapszín teljes erővel}{$R=G=B=1$}{\SZ}
+\ov{„paprikavörös”}{tiszta vörös}{$(R,G,B)=(1,\ 0,\ 0)$}{\SZ}
+\ov{„$C_b=+0{,}7$, $C_r=-0{,}3$ és $Y=0{,}3$”}{a TV-hez érkező jelek a d)-ben}{$Y=0{,}3$}{\AD}
+\ov{(nincs a szövegben)}{a világossági jel súlyai. Ebből számolod $G$-t.}{$Y=0{,}3R+0{,}59G+0{,}11B$}{H, tudni kell}
+\ov{„színérzet”}{milyen $(R,G,B)$ hármast mutat a képernyő, és az milyen szín}{$(R,G,B)$}{\KE}
+\ov{„világosságérzet”}{a látott kép $Y$ értéke}{$Y$}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Mindig ugyanaz a három sor}\scriptsize
+Írd fel, mit kap a TV, és abból mit számol: $R=Y+C_r$, $B=Y+C_b$, $G=\dfrac{Y-0{,}3R-0{,}11B}{0{,}59}$. Csere esetén a $C_r$ helyére a régi $C_b$ kerül és fordítva. Az $Y$ kábel jó, ezért a TV mindig az eredeti $Y$-t állítja be: a $G$-t úgy számolja, hogy a világosság ugyanaz maradjon.
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{a) Fehér ruha.} \textbf{Képlet:} $C_b=B-Y$, $C_r=R-Y$. \textbf{Behelyettesítés:} $R=G=B=1$, $Y=1$, $C_b=1-1$, $C_r=1-1$. \textbf{Számolva:} $C_b=C_r=0$. Két nulla cseréje nem változtat: \textbf{fehér marad}.\par
+\textbf{b) Érzéketlen színek.} A csere akkor nem látszik, ha $C_b=C_r$, vagyis $B-Y=R-Y$, azaz $\mathbf{R=B}$. Ilyen minden szürke, a fehér, a fekete, a zöld és a bíbor.\par
+\textbf{c) Világosság.} Az $Y$ jel nem cserélődött, és a TV a $G$-t úgy számolja, hogy $Y$ kijöjjön. A világosságérzet \textbf{nem változik} (amíg a kiszámolt $R$, $G$, $B$ 0 és 1 között marad).\par
+\textbf{d) A látott szín.} \textbf{Képlet:} $R=Y+C_r$, $B=Y+C_b$.
+\textbf{Behelyettesítés:} $R=0{,}3+(-0{,}3)$, $B=0{,}3+0{,}7$.
+\textbf{Számolva:} $R=0$, $B=1$.
+\textbf{Képlet:} $G=\dfrac{Y-0{,}3R-0{,}11B}{0{,}59}$.
+\textbf{Behelyettesítés:} $G=\dfrac{0{,}3-0{,}3\cdot0-0{,}11\cdot1}{0{,}59}$.
+\textbf{Számolva:} $G=0{,}32$. A szín $R=0$, $G=0{,}32$, $B=1$: \textbf{kék}.\par
+\textbf{e) Paprikavörös.} \textbf{Képlet:} $Y=0{,}3R+0{,}59G+0{,}11B$, $C_b=B-Y$, $C_r=R-Y$.
+\textbf{Behelyettesítés:} $(1,\ 0,\ 0)$: $Y=0{,}3$, $C_b=0-0{,}3$, $C_r=1-0{,}3$.
+\textbf{Számolva:} $C_b=-0{,}3$, $C_r=0{,}7$. Csere után a TV $C_b=0{,}7$-et és $C_r=-0{,}3$-at kap, $Y=0{,}3$ mellett. Ez pontosan a d) eset: a vörös képernyő \textbf{kék lesz}, ugyanolyan világos.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item Az 5-ösöm gépelt megoldása $R=C_r+Y=0{,}3+0{,}3=0{,}6$-ot és „lilás” színt ír. Ez előjelhiba: $C_r=-0{,}3$, tehát $R=0$, és a $G=0{,}32$ is csak $R=0$-val jön ki.
+\item A d) és az e) összefügg: a d) jelei éppen a felcserélt vörös jelei. Ha ezt észreveszed, az e) egy mondat.
+\item A c)-re a válasz nem az, hogy „sötétebb lesz”: az $Y$ külön kábelen jön, és a TV hozzá igazítja a $G$-t.
+\end{itemize}
+\end{figyelj}
+
+\begin{tipusok}{Mit vigyél tovább: bármely $Y$, $C_b$, $C_r$ feladatnál ugyanígy}\scriptsize
+Előbb $R=Y+C_r$, $B=Y+C_b$, utána $G$ az $Y$ képletéből. Ha a feladat színt ad, visszafelé: $Y$ a súlyozott összeg, majd a két különbség. Szürkénél és fehérnél $C_b=C_r=0$.
+\end{tipusok}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $R$, $G$, $B$ a vörös, zöld, kék összetevő (0 és 1 között), $Y$ világossági jel, $C_b$, $C_r$ a kék és a vörös színkülönbségi jel. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik, H: fejből kell tudni.\par}
+\end{oldal}
+
+\begin{oldal}{10}{hang, hallás, kép, látás}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (Moodle-elővizsga, 2020.05.26., Q5, és ugyanez a 2022.05.24-i vizsga 3. feladata, NT 343.)}\small
+Egy hangsugárzóra 1~W teljesítményű 1~kHz frekvenciájú jelet vezetve tőle egy méter távolságban a hangnyomásszint 93~dB. a)~Mekkora teljesítményre lenne szükség ahhoz 1~kHz frekvenciájú jel esetén, hogy elérje az emberi fájdalomküszöböt a hangsugárzó által keltett hangnyomásszint? (Ehhez tegyük fel, hogy a hangsugárzó képes maradéktalanul lesugározni a jelet.) b)~Ha a mérőmikrofon pozíciójában helyezkednénk el, hány phon hangosságúnak érzékelnénk a hangot az a) esetben? c)~Mivel magyarázható, hogy a jel frekvenciáját 100~Hz-re csökkentve (azonos teljesítmény mellett) a hangszórótól 1~méter távolságban 109~dB hangnyomásszint mérhető?
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„hangnyomásszint”, „dB”, „phon”, „fájdalomküszöb”:} hang és hallás (10. téma).
+\item \textbf{Teljesítmény és dB együtt:} az 1.~oldal láncának jobb fele: szintkülönbségből teljesítményarány, 10-es szorzóval.
+\item \textbf{A távolság nem változik (mindig 1~m):} a távolságtörvény itt nem kell.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„1~W teljesítményű”}{a hangszóróra adott villamos teljesítmény}{$P_1=1$~W}{\AD}
+\ov{„1~kHz frekvenciájú”}{ezen a frekvencián a phon és a dB számértéke egyenlő}{$f=1$~kHz}{\AD}
+\ov{„egy méter távolságban 93~dB”}{a mért hangnyomásszint 1~W-nál}{$L_1=93$~dB}{\AD}
+\ov{„emberi fájdalomküszöb”}{a célszint. A számértéket a feladat nem adja meg.}{$L_2=120$~dB}{H, tudni kell}
+\ov{„maradéktalanul lesugározni”}{a hangszóró lineáris: tízszeres teljesítmény tízszeres hangteljesítmény, nincs torzítás, nincs telítés}{$P\propto10^{L/10}$}{feltétel}
+\ov{„mekkora teljesítményre”}{a szükséges villamos teljesítmény}{$P_2$}{\KE}
+\ov{„hány phon \ldots{} az a) esetben”}{a hangosság a fájdalomküszöb szintjén, nem a 93~dB-es esetben}{$L_N$}{\KE}
+\ov{„100~Hz-re csökkentve \ldots{} 109~dB”}{ugyanaz a teljesítmény, más szint: a hangszóró (és a mikrofon) frekvenciafüggő}{}{\KE{} (magyarázat)}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Mennyit kell emelni a szinten?}\scriptsize
+Írd fel a két szintet egymás alá: most 93~dB, kell 120~dB. A különbség 27~dB. Mivel a hangszóró teljesítményéről van szó, a 10-es szorzó kell. Bontsd a 27~dB-t ismert részekre: $27=30-3$, vagyis $1000$-szeres osztva 2-vel.
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{a) Teljesítmény.} \textbf{Képlet:} $L_2-L_1=10\lg\dfrac{P_2}{P_1}$.
+\textbf{Rendezve:} $P_2=P_1\cdot10^{(L_2-L_1)/10}$.
+\textbf{Behelyettesítés:} $P_2=1\un{W}\cdot10^{(120-93)/10}=10^{2{,}7}\un{W}$.
+\textbf{Számolva:} $P_2=501\un{W}\approx\mathbf{500\un{W}}$.\par
+\textbf{b) Hangosság.} 1~kHz-en a hangosság phonban a hangnyomásszint dB-ben: a fájdalomküszöbön $\mathbf{120}$~\textbf{phon}.\par
+\textbf{c) 100~Hz.} Ugyanaz a teljesítmény 16~dB-lel nagyobb szintet ad, tehát a \textbf{hangszóró} (vagy a mérőmikrofon) 100~Hz-en jobban sugároz (érzékenyebb), például mélysugárzó. A fül ezt nem magyarázza: a műszer mér, nem a fül. A fül 100~Hz-en ráadásul kevésbé érzékeny, így a 109~dB-es mély hangot 109~phonnál halkabbnak halljuk.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item \textbf{A 2020-as hallgatói megoldás:} 123~dB-es fájdalomküszöbbel 1000~W-ot kapott, és a b)-re 93~phont írt. A b) az a) esetre kérdez, ott 120 (vagy a feltevés szerint 123) phon a válasz. A javító mégis teljes pontot adott, ezért írd le, melyik küszöbértékkel számolsz.
+\item A teljesítményre 10-es szorzó kell: 20-szal $10^{1{,}35}=22$~W jönne ki, ami hibás.
+\item A c)-ben a mért dB-érték változott, ezt a műszer és a hangszóró okozza. A fül érzékenysége a phonra hat, a dB-re nem.
+\end{itemize}
+\end{figyelj}
+
+\begin{tipusok}{Mit vigyél tovább: „mekkora teljesítmény kell ehhez a szinthez?”}\scriptsize
+$P_2=P_1\cdot10^{\Delta L/10}$, ahol $\Delta L$ a szintkülönbség dB-ben. Fejszámoláshoz: 3~dB kétszeres, 10~dB tízszeres, 20~dB százszoros, 30~dB ezerszeres teljesítmény. A célszintet (hallásküszöb 0~dB, fájdalomküszöb 120~dB) tudni kell.
+\end{tipusok}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $P_1$, $P_2$ a hangszóró teljesítménye most és a célszinthez, $L_1$, $L_2$ a hangnyomásszint most és a célszint, $\Delta L$ a kettő különbsége, $L_N$ hangosság phonban, $f$ frekvencia. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik, H: fejből kell tudni.\par}
+\end{oldal}

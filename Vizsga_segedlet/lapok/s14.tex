@@ -1,0 +1,218 @@
+% 14. téma segédlet: forgalmi méretezés, Erlang
+% Források: Kidolgozott_feladatok/lapok/t14.tex, Felkeszito_vizsga/temak/t14.tex, gyakorlati tankönyv 2. szakasz 10. fejezet (13. gyakorlat),
+% nagy tankönyv 13. fejezet (428-453. oldal), ALL-IN 2014.12.15. 9. (ai2014_12_15_9), 5-ösöm 30. oldal (5o_30_1).
+% Az Erlang-B táblázat Pythonban, rekurzióval számolva.
+
+\begin{oldal}{14}{forgalmi méretezés (Erlang)}{1}{mennyiségek, képletek és Erlang-B táblázat}
+
+\begin{resz}{Melyik idő, melyik intenzitás? Ebben a témában ezek keverednek}
+\begin{jeltabla}
+\jm{$\lambda$ ($\lambda_i$)}{hívásintenzitás}{átlagosan ennyi hívás érkezik időegységenként (óránként vagy másodpercenként).}{1/s, 1/h}
+\jm{$h$}{átlagos tartási idő}{egy hívás (kiszolgálás) átlagos hossza.}{s}
+\jm{$A$}{felajánlott forgalom}{$\lambda h$: ennyi hívás folyna egyszerre átlagosan, ha soha nem lenne foglalt. Mértékegység nélküli, neve Erlang.}{Erl}
+\jm{$N$}{kiszolgálók száma}{vonalak, csatornák, munkatársak, autók. Egyszerre legfeljebb ennyi hívás.}{1}
+\jm{$P_B$ ($P_b$, $B$)}{blokkolási valószínűség}{ennyi eséllyel talál minden kiszolgálót foglaltnak egy új hívás, és elvész.}{1}
+\jm{$A_l$}{lebonyolított forgalom}{$A(1-P_B)$: a ténylegesen kiszolgált forgalom.}{Erl}
+\jm{$a$}{kihasználtság}{egy kiszolgáló átlagos foglaltsága: $A_l/N$, 0 és 1 között.}{1}
+\jm{$P_C$}{várakozás valószínűsége}{Erlang-C (sorban álló rendszer): ennyi eséllyel kell várni.}{1}
+\jm{$x$, $q$}{időtartam, arány}{exponenciális tartási időnél a hívások $q$ része hosszabb $x$-nél.}{s, 1}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{Képletek: mit kell fejből tudni, és mi jön belőle}
+\begin{keplettabla}
+\kp{A=\lambda\,h}{\FB}{a forgalom definíciója. Figyelj, hogy $\lambda$ és $h$ ugyanabban az időegységben legyen.}
+\kp{P_B=\frac{A^N/N!}{\sum_{k=0}^{N}A^k/k!}}{\FB}{Erlang-B: veszteséges rendszer, a blokkolt hívás elvész. Kis $N$-re kézzel, nagyra táblázatból.}
+\kp{E_0=1,\quad E_m=\frac{A\,E_{m-1}}{m+A\,E_{m-1}},\quad P_B=E_N}{\LV}{ugyanaz rekurzióval, számológéppel kényelmesebb.}
+\kp{A_l=A(1-P_B),\qquad a=\frac{A(1-P_B)}{N}}{\LV}{lebonyolított forgalom és kihasználtság: a blokkolt rész nem terheli a kiszolgálókat.}
+\kp{\lambda P_B}{\LV}{az elvesztett hívások intenzitása.}
+\kp{q=e^{-x/h},\qquad h=-\frac{x}{\ln q}}{\FB}{exponenciális tartási idő: a hívások $q$ része hosszabb $x$-nél.}
+\kp{P_C=\frac{N\,P_B}{N-A(1-P_B)}}{\FB}{Erlang-C: ha a hívó várakozik, nem vész el. Ritkán kérdezik.}
+\end{keplettabla}
+\end{resz}
+
+\begin{resz}{Erlang-B táblázat: a megengedett forgalom $A$ [Erl] adott $N$ és $P_B$ mellett}
+\begin{minipage}[t]{.5\linewidth}\scriptsize\centering
+\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rcccc@{}}
+$N$ & 0,1\,\% & 1\,\% & 2\,\% & 5\,\%\\\hline
+1 & 0{,}001 & 0{,}010 & 0{,}020 & 0{,}053\\
+2 & 0{,}046 & 0{,}153 & 0{,}223 & 0{,}381\\
+3 & 0{,}194 & 0{,}455 & 0{,}602 & 0{,}899\\
+4 & 0{,}439 & 0{,}869 & 1{,}09 & 1{,}52\\
+5 & 0{,}762 & 1{,}36 & 1{,}66 & 2{,}22\\
+6 & 1{,}15 & 1{,}91 & 2{,}28 & 2{,}96\\
+7 & 1{,}58 & 2{,}50 & 2{,}94 & 3{,}74\\
+8 & 2{,}05 & 3{,}13 & 3{,}63 & 4{,}54\\
+10 & 3{,}09 & 4{,}46 & 5{,}08 & 6{,}22\\
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{.48\linewidth}\scriptsize\centering
+\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rcccc@{}}
+$N$ & 0,1\,\% & 1\,\% & 2\,\% & 5\,\%\\\hline
+12 & 4{,}23 & 5{,}88 & 6{,}61 & 7{,}95\\
+15 & 6{,}08 & 8{,}11 & 9{,}01 & 10{,}6\\
+17 & 7{,}38 & 9{,}65 & 10{,}7 & 12{,}5\\
+20 & 9{,}41 & 12{,}0 & 13{,}2 & 15{,}2\\
+21 & 10{,}1 & 12{,}8 & 14{,}0 & 16{,}2\\
+25 & 13{,}0 & 16{,}1 & 17{,}5 & 20{,}0\\
+30 & 16{,}7 & 20{,}3 & 21{,}9 & 24{,}8\\
+50 & 32{,}5 & 37{,}9 & 40{,}3 & 44{,}5\\
+82 & 59{,}5 & 67{,}2 & 70{,}6 & 76{,}9\\
+\end{tabular}
+\end{minipage}\par\smallskip
+{\scriptsize Olvasás: $N=21$ vonal, 0,1\,\% blokkolás mellett legfeljebb $A=10{,}1$~Erl forgalom engedhető. Fordítva: ha $A$ adott, keresd meg azt a legkisebb $N$-et, amelynél a táblázat értéke már nagyobb $A$-nál. A vizsga a táblázatot vagy a log-log grafikont többnyire mellékeli.\par}
+\end{resz}
+\end{oldal}
+
+\begin{oldal}{14}{forgalmi méretezés (Erlang)}{2}{feladattípusok, döntések, buktatók, fogalmak}
+
+\begin{tipusok}{Melyik feladattípus? Ismerd fel a szövegből, és így kezdj}
+\begin{tipustabla}
+\tp{„óránként $x$ hívás”, „átlagosan $y$ percig”, „hány vonal kell”, „legfeljebb $z$\,\% blokkolás”}{vonalszám méretezése}{$A=\lambda h$, utána táblázatból a legkisebb $N$, amelyre $P_B$ nem nagyobb a megengedettnél.}{14B, NT 429.}
+\tp{„$N$ vonal”, „$z$\,\% blokkolás”, „hány hívás fér”, „mekkora a hívásintenzitás”}{megengedett forgalom}{Táblázatból $A$, utána $\lambda=A/h$.}{NT 434., 439.}
+\tp{„autókölcsönző két kocsival”, „üzlet”, „hány vevő megy el”}{kis $N$, kézzel}{Erlang-B képlet kis $N$-re, a kiszolgáló lehet autó, eladó, pénztár.}{14A és kieg., NT 431., 441.}
+\tp{„átlagos foglaltság”, „kihasználtság”}{kihasználtság}{$a=A(1-P_B)/N$.}{14A, NT 439.}
+\tp{„GSM-cella”, „FRF”, „1\,\%-os blokkolás”}{GSM és Erlang együtt}{Előbb a cella csatornái (12. téma: $8N_v/N$), utána Erlang-B.}{NT 434.}
+\tp{„DTMF-vevő”, „hány vevő kell a központban”}{rövid tartású eszközök}{A tartási idő a tárcsázás ideje, nem a hívásé. Ugyanaz a méretezés.}{14B kieg., NT 429.}
+\tp{„hosszabb, mint”, „a hívások hány százaléka”, „percalapú díj”}{tartási idő eloszlása}{$q=e^{-x/h}$, vagy $h$-t ebből visszafelé.}{NT 432., 446.}
+\tp{„VoIP”, „hány hívás egyszerre”, „sávszélesség”}{Erlang és VoIP}{$N$ a forgalomból, utána $N\cdot B_c$ (13. téma).}{14B, NT 432.}
+\end{tipustabla}
+{\scriptsize\color{keret}NT: a nagy tankönyv (Nyomtatasra mappa, „2 Nagy tankönyv” fájl) oldalszáma. 14A, 14B: a kidolgozott feladatok lapjai.\par}
+\end{tipusok}
+
+\begin{dont}{Ugyanaz a kérdés, más képlet: mi dönti el, melyik kell?}\scriptsize
+\pont
+\item \textbf{Mit keresel a táblázatban?} Ha $N$ és $P_B$ adott: $A$-t olvasol le. Ha $A$ és $P_B$ adott: $N$-et keresel (a legkisebbet, amelyik elég). Ha $A$ és $N$ adott: $P_B$ a képletből vagy a rekurzióból.
+\item \textbf{Elvész vagy vár?} „Elmegy”, „blokkolódik”, „foglalt jelzést kap”: Erlang-B. „Sorba áll”, „várakozik”: Erlang-C.
+\item \textbf{Felajánlott vagy lebonyolított?} A táblázat és a képlet a felajánlottal ($A$) számol. A kihasználtsághoz a lebonyolított kell ($A(1-P_B)$).
+\item \textbf{Időegység:} ha $\lambda$ óránként, $h$ percben adott, egyiket át kell váltani. 2 perc $=1/30$ óra.
+\end{itemize}
+\end{dont}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A vonalszámot mindig felfelé kerekítsd, a megengedett forgalmat lefelé: a blokkolás nem lépheti túl a korlátot.
+\item A $P_B$ százalékban van: 1\,\% $=0{,}01$, 0,1\,\% $=0{,}001$.
+\item Kis $N$-nél ($N=1$, 2) a képletet ki is lehet számolni, a táblázat helyett ezt várják.
+\item A log-log grafikonról leolvasott érték csak közelítő. Írd le, mit olvastál le, és azzal számolj tovább.
+\end{itemize}
+\end{figyelj}
+
+\begin{hdoboz}\scriptsize
+\textbf{Az Erlang-B képlete} (vagy rekurziója) \textbf{és az $A=\lambda h$} definíció. A táblázatot a vizsga mellékeli, a képletet nem. A 13. gyakorlat tanítja.
+\end{hdoboz}
+
+\begin{resz}{Fogalmak egy mondatban}
+\begin{minipage}[t]{.495\linewidth}\scriptsize
+\fog{Erlang}{a forgalom egysége: 1~Erl egy folyamatosan foglalt vonal.}
+\fog{Felajánlott forgalom}{amennyi forgalom jönne, ha mindig lenne szabad kiszolgáló.}
+\fog{Blokkolás}{az új hívás minden kiszolgálót foglaltnak talál.}
+\fog{Veszteséges rendszer}{a blokkolt hívás elvész (Erlang-B), például telefonközpont.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}\scriptsize
+\fog{Várakozásos rendszer}{a hívó sorba áll (Erlang-C), például ügyfélszolgálat zenével.}
+\fog{Legforgalmasabb óra}{a nap leginkább terhelt órája, erre méretezünk.}
+\fog{Exponenciális tartási idő}{a rövid hívás gyakori, a hosszú ritka. Az Erlang-B ezt feltételezi.}
+\fog{Kihasználtság}{egy kiszolgáló idejének hány része foglalt.}
+\end{minipage}
+\end{resz}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $\lambda$ hívásintenzitás, $h$ tartási idő, $A$ felajánlott forgalom, $A_l$ lebonyolított forgalom, $N$ kiszolgálók száma, $P_B$ blokkolás, $P_C$ várakozás valószínűsége, $a$ kihasználtság, $E_m$ blokkolás $m$ kiszolgálóval (rekurzió), $k$, $m$ futó index, $x$ időtartam, $q$ arány, $N_v$ vivők száma, $B_c$ hívásonkénti sávszélesség. FRF: frekvencia-újrafelhasználási tényező.\par}
+\end{oldal}
+
+\begin{oldal}{14}{forgalmi méretezés (Erlang)}{3}{egy vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (elővizsga, 2014.12.15., 9. feladat, ALL-IN 60\ldots62. oldal, NT 434.)}\small
+GSM, FRF $=12$. A hívások átlagos tartási ideje 2~perc. Egy órában átlagosan hányan telefonálhatnak egy cellában, ha a blokkolás valószínűsége legfeljebb 1\,\%? Exponenciális eloszlást feltételezünk, használja a mellékelt log-log grafikont (Erlang-B)! Másképp kérdezve: $\lambda=?$ 1/óra. (GSM: FDD 25~MHz-es irányokkal, FDMA 200~kHz-es sávokkal, TDMA sávonként 8 időréssel.)
+{\scriptsize\color{keret}(A szöveg az átirat alapján szerkesztett.)}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? Itt két téma találkozik}\scriptsize
+\pont
+\item \textbf{„GSM”, „FRF”, „FDMA”, „TDMA”:} cellás hálózat (12. téma). Ebből jön, hány csatorna van egy cellában.
+\item \textbf{„tartási idő”, „blokkolás”, „Erlang-B”:} forgalmi méretezés (14. téma). Ebből jön, mekkora forgalom fér a csatornákra.
+\item \textbf{Sorrend:} előbb a csatornaszám, csak utána az Erlang. Ha a GSM-részt kihagyod, nincs $N$.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„FDD 25~MHz-es irányokkal”}{irányonként 25~MHz sáv}{25~MHz}{\AD}
+\ov{„FDMA 200~kHz-es sávokkal”}{vivőköz}{$N_v=\frac{25}{0{,}2}-1=124$}{\AD, \SZ}
+\ov{„TDMA sávonként 8 időréssel”}{vivőnként 8 csatorna}{8}{\AD}
+\ov{„FRF $=12$”}{12 cella osztozik az összes vivőn}{$N_{FRF}=12$}{\AD}
+\ov{„egy cellában”}{a csatornák 12-ed része}{$N=\lfloor8\cdot124/12\rfloor=82$}{\SZ}
+\ov{„átlagos tartási ideje 2~perc”}{egy hívás hossza, órában $1/30$}{$h=2$~perc}{\AD}
+\ov{„legfeljebb 1\,\%”}{a megengedett blokkolás}{$P_B=0{,}01$}{\AD}
+\ov{„$\lambda=?$ 1/óra”}{a hívásintenzitás óránként}{$\lambda$}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Két lépés, két téma}\scriptsize
+Írd fel egymás alá: \textbf{(1)} csatornák a cellában (GSM): $N$. \textbf{(2)} megengedett forgalom ezekre (Erlang-B, $N$ és $P_B$ adott): $A$. \textbf{(3)} $A=\lambda h$-ból $\lambda$. A vonalszámot lefelé kerekítsd: tört csatorna nincs.
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{(1) Csatornák egy cellában.} \textbf{Képlet:} $N=\dfrac{8N_v}{N_{FRF}}$. \textbf{Behelyettesítés:} $N=\dfrac{8\cdot124}{12}$. \textbf{Számolva:} $82{,}7$, vagyis $N=82$ csatorna (egy része jelzésre megy, ezt itt elhanyagoljuk).\par
+\textbf{(2) Megengedett forgalom.} A táblázatból (vagy a grafikonról): $N=82$, $P_B=1\,\%$ mellett $A=67{,}2$~Erl.\par
+\textbf{(3) Hívásintenzitás.} \textbf{Képlet:} $A=\lambda h$. \textbf{Rendezve:} $\lambda=\dfrac{A}{h}$. \textbf{Behelyettesítés:} $\lambda=\dfrac{67{,}2}{1/30\un{óra}}$. \textbf{Számolva:} $\lambda\approx\mathbf{2017}$~\textbf{hívás/óra}, kerekítve kb. 2000.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item Az ALL-IN megoldása 80 csatornával 65~Erl-t olvas le, és 1950 hívás/órát kap. A leolvasás jó, a csatornaszám kerekítése más. Nagyságrendben mindkettő elfogadható, de a kerekítést írd le.
+\item A tartási időt órában kell beírni, ha óránkénti $\lambda$-t kérdeznek: 2 perc $=1/30$ óra. Percben számolva 33,6 jönne ki, az hívás/perc.
+\item A 124-ben már benne van a védősáv ($125-1$). 125 vivővel 83 csatorna jönne ki, az is hiba.
+\end{itemize}
+\end{figyelj}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $N_v$ vivők száma, $N_{FRF}$ klaszterméret (FRF), $N$ csatornák egy cellában, $h$ tartási idő, $P_B$ blokkolás, $A$ forgalom, $\lambda$ hívásintenzitás. FDD, FDMA, TDMA: frekvenciaosztásos duplex, frekvenciaosztásos és időosztásos hozzáférés. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
+\end{oldal}
+
+\begin{oldal}{14}{forgalmi méretezés (Erlang)}{4}{egy másik vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (vizsgafeladat az 5-ösöm 30. oldaláról, NT 439.)}\small
+Egy nagy közüzemi szolgáltatónak 990 ezer ügyfele van. Az ügyfélszolgálaton egyszerre 21 munkatárs dolgozik, a nem várakoztatott hívásokat a legforgalmasabb időszakban 0,1\,\%-os blokkolással tudják kiszolgálni. A forgalom az Erlang-B táblázatból olvasható le. a)~Mekkora a hívásintenzitás a legforgalmasabb időszakban, ha az átlagos tartási idő 200~s? b)~Hányszor fordul egy ügyfél évente az ügyfélszolgálathoz, ha ezt az intenzitást a teljes időre feltételezzük? c)~Mekkora a munkatársak átlagos foglaltsága? d)~Hármat elbocsátanak, a maradék 18-ból 17 fogadja a hívásokat, a 18. pedig kizárólag azokat hívja vissza, akiket a többiek a blokkolás miatt nem tudtak kiszolgálni. Mekkora lesz az ő foglaltsága?
+{\scriptsize\color{keret}(A szöveg az átirat alapján szerkesztett. 2020 után nincs Erlang-feladat a gyűjteményekben, ezért ez az 5-ösömből van.)}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„munkatárs”, „blokkolás”, „Erlang-B”, „tartási idő”:} forgalmi méretezés (14. téma). A kiszolgáló itt ember, nem vonal.
+\item \textbf{„nem várakoztatott hívások”:} veszteséges rendszer, tehát Erlang-B, nem Erlang-C.
+\item \textbf{Négy kérdés, egy lánc:} táblázat $\to$ $A$ $\to$ $\lambda$ $\to$ évente, foglaltság, majd újra a táblázat 17-tel.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„990 ezer ügyfele”}{csak a b)-hez kell}{990\,000}{\AD}
+\ov{„egyszerre 21 munkatárs”}{kiszolgálók száma}{$N=21$}{\AD}
+\ov{„0,1\,\%-os blokkolással”}{a megengedett blokkolás}{$P_B=0{,}001$}{\AD}
+\ov{„az Erlang-B táblázatból”}{ebből olvasod le a forgalmat}{$A=10{,}1$~Erl}{\SZ}
+\ov{„átlagos tartási idő 200~s”}{egy hívás hossza}{$h=200$~s}{\AD}
+\ov{„a teljes időre feltételezzük”}{egy év másodpercben}{$3600\cdot24\cdot365$~s}{\SZ}
+\ov{„maradék 18-ból 17 fogadja”}{ugyanaz a forgalom, kevesebb kiszolgáló}{$N'=17$}{\AD}
+\ov{„a 18. \ldots{} visszahívja”}{a blokkolt hívások forgalma terheli. A visszahívás hosszát nem adják meg.}{$h=200$~s (feltevés)}{\VA}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés és 4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{a) Intenzitás.} Táblázat: $N=21$, $P_B=0{,}1\,\%$: $A=10{,}1$~Erl. \textbf{Képlet:} $A=\lambda h$. \textbf{Rendezve:} $\lambda=\dfrac Ah$. \textbf{Behelyettesítés:} $\lambda=\dfrac{10{,}1}{200\un{s}}$. \textbf{Számolva:} $\lambda=\mathbf{0{,}0505}$~\textbf{1/s} (182 hívás óránként).\par
+\textbf{b) Évente.} \textbf{Behelyettesítés:} $0{,}0505\cdot3600\cdot24\cdot365=1{,}59\cdot10^6$ hívás/év, osztva 990\,000-rel. \textbf{Számolva:} kb. \textbf{1,6 hívás ügyfelenként évente}.\par
+\textbf{c) Foglaltság.} \textbf{Képlet:} $a=\dfrac{A(1-P_B)}{N}$. \textbf{Behelyettesítés:} $a=\dfrac{10{,}1\cdot0{,}999}{21}$. \textbf{Számolva:} $a=0{,}48$, vagyis kb. \textbf{48\,\%}.\par
+\textbf{d) A visszahívó.} Előbb az új blokkolás 17 munkatárssal, ugyanakkora forgalomra: $P_B(A=10{,}1,\ N=17)=1{,}4\,\%$ (rekurzióval, a táblázatban 17 vonalnál 1\,\%-hoz 9,65~Erl tartozik, tehát 10,1~Erl-nél kicsit több mint 1\,\%). A blokkolt hívások forgalma: \textbf{Képlet:} $A_v=\lambda P_Bh$. \textbf{Behelyettesítés:} $A_v=0{,}0505\cdot0{,}014\cdot200$. \textbf{Számolva:} $A_v=0{,}14$~Erl, a 18. munkatárs kb. \textbf{14\,\%}-ban foglalt.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A c)-ben a lebonyolított forgalommal kell osztani. Itt $P_B$ kicsi, ezért alig számít, de nagy blokkolásnál igen.
+\item A d)-ben a forgalom nem változik, csak a kiszolgálók száma. A táblázatból 17 vonalra ellenőrizd, hogy a blokkolás nő.
+\item A visszahívás hossza nincs megadva: írd le, hogy 200~s-mal számolsz. Az 5-ösöm megoldása itt abbamarad.
+\end{itemize}
+\end{figyelj}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $N$, $N'$ munkatársak száma előtte és utána, $P_B$ blokkolás, $A$ felajánlott forgalom, $A_v$ a visszahívó forgalma, $\lambda$ hívásintenzitás, $h$ tartási idő, $a$ foglaltság. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \VA{} mi döntjük el, \KE{} ezt kérdezik.\par}
+\end{oldal}

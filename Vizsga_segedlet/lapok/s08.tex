@@ -1,0 +1,313 @@
+% 8. téma segédlet: digitális alapsávi átvitel (PAM, ISI)
+% Források: Kidolgozott_feladatok/lapok/t08.tex, Felkeszito_vizsga/temak/t08.tex, gyakorlati tankönyv 2. szakasz 3. fejezet (7. gyakorlat),
+% nagy tankönyv 8. fejezet (278-307. oldal), VikWiki 2011.12.20. B 4., 5-ösöm 11. oldal, ALL-IN 2020.05.26. Q2.
+
+\begin{oldal}{8}{digitális alapsávi átvitel (PAM, áthallás)}{1}{mennyiségek és képletek}
+
+\begin{resz}{Melyik idő, melyik frekvencia, melyik érték? Ebben a témában ezek keverednek}
+\begin{jeltabla}
+\jm{$T$}{jelzési idő}{ennyi időnként indul egy új elemi jel. Bináris esetben ez a bitidő.}{s}
+\jm{$t_0$ (a feladatlapon $T_0$)}{a mintavétel fázisa}{a jelzési időn belül ekkor veszi a vevő a mintát, például $3T/4$. Ez nem jelzési idő.}{s}
+\jm{$R_s$}{jelzési sebesség}{másodpercenként ennyi szimbólum, $1/T$.}{Bd}
+\jm{$v$}{bitsebesség}{másodpercenként ennyi bit, $R_s\ld L$.}{bit/s}
+\jm{$L$}{szintek száma}{hányféle amplitúdó lehet. A 9. témában ugyanez $M$.}{1}
+\jm{$d_k$}{a $k$-adik szimbólum}{az elemi jel szorzója: $\pm1$ vagy $\pm1,\pm3$, és így tovább.}{1}
+\jm{$h(t)$}{elemi jel}{egyetlen szimbólum alakja a vevő mintavevőjénél. Ha hosszabb $T$-nél, belelóg a következőbe.}{V}
+\jm{$h_0$}{főminta}{az elemi jel értéke a saját mintavételi pillanatában. Ez hordozza a szimbólumot.}{V}
+\jm{$h_1$ (általában $h_i$)}{áthallási minta}{ugyanannak az elemi jelnek az értéke 1 (vagy $i$) jelzési idővel később, vagyis a következő szimbólum mintájában.}{V}
+\jm{$H(f)$ (vagy $P(f)$, $A(f)$)}{az elemi jel spektruma}{a feladat ezt adja meg rajzzal vagy képlettel. A betű feladatonként más.}{V/Hz}
+\jm{$f_N$}{Nyquist-frekvencia}{$1/(2T)$, a spektrum felezőpontja: itt esik a lekerekített spektrum a felére.}{Hz}
+\jm{$f_1$, $f_2$}{a lekerekítés eleje és vége}{ahol a spektrum elkezd esni, és ahol eléri a nullát.}{Hz}
+\jm{$B$}{sávszélesség}{alapsávban a legnagyobb frekvencia, ahol a spektrum még nem nulla. Lekerekítésnél $B=f_2$.}{Hz}
+\jm{$\beta$ (vagy $\alpha$)}{lekerekítési tényező}{mennyivel szélesebb a sáv a legkisebbnél ($f_N$-nél). 0 és 1 között.}{1}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{A két kiindulás: időben vagy frekvenciában kapod az elemi jelet}
+\begin{center}\begin{tikzpicture}[font=\scriptsize,d/.style={draw,align=center,inner sep=2pt,minimum height=7mm}]
+\node[d] (h) at (0,0) {elemi jel időben\\$h(t)$ rajza};
+\node[d] (m) at (4.4,0) {minták $t_0$-nál\\$h_0$, $h_1$};
+\node[d] (y) at (8.9,0) {vett minták\\$y_k=h_0d_k+h_1d_{k-1}$};
+\node[d] (D) at (13.6,0) {tartalék\\$\Delta=h_0-(L-1)|h_1|$};
+\draw[-{Stealth}] (h)--node[above]{leolvasod}(m);
+\draw[-{Stealth}] (m)--node[above]{összeadod}(y);
+\draw[-{Stealth}] (y)--node[above]{legrosszabb}(D);
+\node[d] (H) at (0,-1.4) {elemi jel spektruma\\$H(f)$ rajza};
+\node[d] (f) at (4.4,-1.4) {felezőpont\\$f_N=\frac{f_1+f_2}{2}$};
+\node[d] (T) at (8.9,-1.4) {jelzési sebesség\\$R_s=\frac1T=2f_N$};
+\node[d] (v) at (13.6,-1.4) {bitsebesség\\$v=R_s\ld L$};
+\draw[-{Stealth}] (H)--node[above]{leolvasod}(f);
+\draw[-{Stealth}] (f)--node[above]{$\times2$}(T);
+\draw[-{Stealth}] (T)--node[above]{$\times\ld L$}(v);
+\end{tikzpicture}\end{center}
+Felső sor: „rajzolja fel a PAM jelet”, „van-e áthallás”, „szemábra”, „alkalmas-e $L$ szintre”. Alsó sor: „hogyan válasszuk a jelzési időt”, „mekkora a bitsebesség”, „lekerekítés”. A sávszélességhez visszafelé: $B=(1+\beta)\frac{R_s}{2}$.
+\end{resz}
+
+\begin{resz}{Képletek: mit kell fejből tudni, és mi jön belőle}
+\begin{keplettabla}
+\kp{R_s=\frac1T,\qquad v=R_s\ld L}{\FB}{definíció. Négy szint 2 bit, nyolc szint 3 bit.}
+\kp{s(t)=\sum_kd_k\,h(t-kT)}{\FB}{a PAM jel: minden szimbólum egy eltolt, $d_k$-val szorzott elemi jel. Ebből rajzolod meg a jelet.}
+\kp{h(t_0+kT)=0,\quad k\ne0}{\FB}{Nyquist-feltétel időben: a többi szimbólum mintavételi pillanatában az elemi jel nulla. Ekkor nincs áthallás.}
+\kp{\sum_iH\!\left(f-\frac iT\right)=\text{állandó}}{\FB}{ugyanez frekvenciában: az $1/T$-vel eltolt spektrumok összege lapos. Rajzon ellenőrzöd.}
+\kp{f_N=\frac{1}{2T},\qquad B_{\min}=f_N=\frac{R_s}{2}}{\FB}{a legkisebb alapsávi sáv ($\beta=0$, téglalap spektrum). Vivős jelnél ennek a kétszerese (9. téma).}
+\kp{B=(1+\beta)\frac{1}{2T}=(1+\beta)\frac{R_s}{2}}{\FB}{emelt koszinuszos elemi jel sávja alapsávban. Ebből $R_s=\frac{2B}{1+\beta}$.}
+\kp{\frac1T=f_1+f_2,\qquad\beta=\frac{f_2-f_1}{f_2+f_1}}{\LV}{a spektrum rajzából: $f_N$ a két végpont közepe, $\beta f_N$ a lekerekítés félszélessége.}
+\kp{y_k=h_0d_k+\sum_{i\ne0}h_id_{k-i}}{\LV}{a jel képletéből, $t_0+kT$-ba helyettesítve. Kétütemű elemi jelnél csak $h_1d_{k-1}$ marad.}
+\kp{\text{küszöbök: }0,\ \pm2h_0,\ \pm4h_0,\ldots}{\LV}{a szintek ($\pm h_0$, $\pm3h_0$, \ldots) között félúton. Nem $\pm2$, hanem $\pm2h_0$.}
+\kp{\Delta=h_0-(L-1)\sum_{i\ne0}|h_i|}{\LV}{a legrosszabb eset: a szomszéd a legnagyobb amplitúdóval ($L-1$) tolja a küszöb felé. $\Delta>0$: nyitott szem.}
+\kp{L<1+\frac{h_0}{|h_1|}}{\LV}{az előző sor $L$-re rendezve: legfeljebb ennyi szint fér el.}
+\kp{\frac{\delta_{L_1}}{\delta_{L_2}}=\frac{L_2-1}{L_1-1},\qquad20\lg\frac{\delta_{L_1}}{\delta_{L_2}}}{\LV}{azonos csúcsértéknél a szintköz arány, és hány dB-lel több jel-zaj viszony kell több szinthez (4 helyett 8: $7{,}4$~dB).}
+\kp{|H_V(f)|=\sqrt{H(f)}}{\FB}{fehér zajra optimális (illesztett) szűrés: az adó és a vevő egyformán osztozik az átvitelen.}
+\kp{P_e=\Phi\!\left(-\frac{h_0}{\sigma}\right),\qquad P_e=2\frac{L-1}{L}\Phi\!\left(-\frac{h_0}{\sigma}\right)}{\FB}{zajos döntés hibája két, illetve $L$ szintnél. Ritkán kérdezik.}
+\end{keplettabla}
+\end{resz}
+\end{oldal}
+
+\begin{oldal}{8}{digitális alapsávi átvitel (PAM, áthallás)}{2}{feladattípusok, döntések, buktatók, fogalmak}
+
+\begin{resz}{A vételi oldal jelei (az 1. oldal folytatása)}
+\begin{jeltabla}
+\jm{$y_k$}{a $k$-adik vett minta}{a saját szimbólum és a szomszédok áthallásának összege.}{V}
+\jm{$\Delta$}{legrosszabb tartalék}{a minta legkisebb távolsága a küszöbtől. Ha pozitív, a szem nyitott.}{V}
+\jm{$\delta$}{szintköz}{két szomszédos szint távolsága, azonos csúcsértéknél $1/(L-1)$-gyel arányos.}{V}
+\jm{$H_A$, $H_C$, $H_V$ ($G_R$)}{adószűrő, csatorna, vevőszűrő}{ezek szorzata adja az elemi jel spektrumát.}{1}
+\jm{$\sigma$, $P_e$, $\Phi$}{zaj szórása, hibavalószínűség, eloszlásfüggvény}{a $\Phi$ a standard normális eloszlás eloszlásfüggvénye, táblázatból.}{V, 1, 1}
+\end{jeltabla}
+\end{resz}
+
+\begin{tipusok}{Melyik feladattípus? Ismerd fel a szövegből, és így kezdj}
+\begin{tipustabla}
+\tp{lépcsős elemi jel rajza, „rajzolja fel a PAM jelet a \ldots{} bitsorozatra”}{PAM jel rajza}{Írd a bitek alá a $d_k$-t. Minden résben a jel $h_0d_k+h_1d_{k-1}$. Az első rés előzménye ismeretlen, az utolsó után $h_1$-es farok jön.}{8B, NT 279., 290.}
+\tp{„van-e áthallás, ha a mintavétel fázisa $T_0=3T/4$”}{áthallás egy pillanatban}{Olvasd le $h_0$-t és $h_1$-et a $t_0$-nál. Van áthallás, ha $h_1\ne0$. Kétszintű döntésnél hibát akkor okoz, ha $|h_1|\ge h_0$.}{8B b), NT 279., 282.}
+\tp{„szemábra”, „alkalmas-e négyszintű (nyolcszintű) rendszerre”}{nyitott-e a szem}{$\Delta=h_0-(L-1)|h_1|$. Pozitív: alkalmas. Utána egy konkrét rossz eset számmal, a $\pm2h_0$ küszöbbel.}{8B c), NT 282., 298., 300.}
+\tp{spektrum rajza vagy képlete ($\cos^2$, háromszög, emelt koszinusz), „hogyan válasszuk a jelzési időt”}{Nyquist a spektrumból}{Keresd a felezőpontot ($f_N$) és a páratlan szimmetriát. $T=1/(2f_N)$. Háromszögnél próbáld ki $1/T=B$-t.}{8A a), NT 284., 293., 295., 302.}
+\tp{„1200 baudos”, „válassza meg $f_1$-et, $f_2$-t”}{spektrum tervezése}{$f_1+f_2=1/T$, utána $\beta$-t választod.}{NT 287.}
+\tp{„legalább mekkora a sávhatár”, „hogyan vigyünk át ennyi bit/s-ot”}{sáv és szintszám}{$B=(1+\beta)R_s/2$, $\ld L=v/R_s$.}{8A kieg., NT 302.}
+\tp{„fehér zaj ellen optimalizált”, „vevőszűrő”}{illesztett szűrő}{$|H_V|=\sqrt{H}$, rajzold fel a gyökös alakot.}{8A c), NT 296.}
+\tp{„nyolc szint”, „mi változik”, „mekkora jel-zaj viszony”}{több szint ára}{Több bit, de a szintköz $\frac{L_1-1}{L_2-1}$-szeresére csökken, dB-ben számold.}{8A d), NT 298., 304.}
+\tp{„két úton jut el”, „késleltetés és csillapítás”, OOK}{többutas áthallás}{A két út jele összeadódik, a késleltetett példány a következő szimbólumba lóg.}{NT 288.}
+\end{tipustabla}
+{\scriptsize\color{keret}NT: a nagy tankönyv (Nyomtatasra mappa, „2 Nagy tankönyv” fájl) oldalszáma. 8A, 8B: a kidolgozott feladatok lapjai.\par}
+\end{tipusok}
+
+\begin{dont}{Ugyanaz a kérdés, más képlet: mi dönti el, melyik kell?}\scriptsize
+\pont
+\item \textbf{„Mekkora a sávszélesség?”} Alapsávban (PAM) $B=(1+\beta)R_s/2$. Vivős jelnél (PSK, QAM) a kétszerese, $(1+\beta)R_s$. A „PAM”, „alapsáv”, „aluláteresztő” szó alapsávot jelent.
+\item \textbf{„Mekkora lehet a jelzési sebesség?”} Ha a spektrum lekerekített (van $f_1$ és $f_2$): $1/T=f_1+f_2$. Ha háromszög vagy $\cos^2$ (a lekerekítés a nulláról indul, $f_1=0$): $1/T=f_2=B$. Mindkettő ugyanaz a szabály, csak $f_1$ más.
+\item \textbf{Lehet-e lassabb vagy gyorsabb?} Lassabb lehet, ha $T$ az alap egész számú többszöröse, mert az elemi jel nullhelyei ott is megvannak. Gyorsabb nem.
+\item \textbf{Van áthallás, vagy hibát okoz?} Két külön kérdés. Ha $h_1\ne0$, áthallás van. Hibát csak akkor okoz, ha a minta átlépi a küszöböt. A vizsgán mindkettőt meg kell mondani.
+\item \textbf{Ugyanaz az ábra, más számok:} 1,15 és 0,25 (2013.12.16.): négy szintre alkalmas. 1,25 és 0,45 (2020.05.26.): nem alkalmas. 1,05 és 0,15 (2012.05.29.): négy szintre jó, nyolcra éppen nem. Mindig számolj, ne emlékezetből válaszolj.
+\end{itemize}
+\end{dont}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A mintavétel fázisa ($t_0$) nem a jelzési idő. A $3T/4$ azt mondja meg, hol olvasod le $h_0$-t és $h_1$-et az ábráról.
+\item A négyszintű küszöbök $\pm2h_0$-nál vannak, nem $\pm2$-nél. A 2020.05.26-i megoldás $2{,}6>2$-vel érvelt, a helyes összevetés $2{,}6>2{,}5$.
+\item $\Delta$-ban $(L-1)$-gyel kell szorozni, nem $L$-lel. Négy szintnél a legnagyobb szomszéd 3, nem 4 (az 5-ösöm $4\cdot0{,}25$-öt írt).
+\item A felezőpont ott van, ahol a spektrum a felére esik, nem a sáv végén. $f_2$ a sáv széle, $f_N$ a közepe.
+\item A bitek kiosztása a szintekhez a dián sorrendi, nem Gray: $-3,\ -1,\ +1,\ +3\to00,\ 01,\ 10,\ 11$. Gray-kóddal $00,\ 01,\ 11,\ 10$ (gyakorlati tankönyv 2. szakasz, 3.1).
+\end{itemize}
+\end{figyelj}
+
+\begin{hdoboz}\scriptsize
+\textbf{A Nyquist-feltétel két alakja} (időben nullhelyek, frekvenciában lapos összeg) és \textbf{a $B=(1+\beta)R_s/2$} képlet. A feladat csak a spektrumot vagy az elemi jelet adja, a feltételt neked kell hozzátenni. A 7. gyakorlat tanítja.
+\end{hdoboz}
+
+\begin{resz}{Fogalmak egy mondatban}
+\begin{minipage}[t]{.495\linewidth}\scriptsize
+\fog{PAM}{impulzus-amplitúdómoduláció: az információt az elemi jel amplitúdója hordozza, vivő nélkül.}
+\fog{Alapsávi jel}{a spektruma 0~Hz körül van, nincs vivőre ültetve.}
+\fog{Elemi jel}{egyetlen szimbólum alakja, amit az adószűrő, a csatorna és a vevőszűrő együtt formál.}
+\fog{ISI}{szimbólumközi áthallás: az előző (vagy következő) szimbólum elemi jele belelóg a mostani mintába.}
+\fog{Nyquist-feltétel}{az elemi jel a többi szimbólum mintavételi pillanatában nulla, ezért nincs áthallás.}
+\fog{Nyquist-frekvencia}{$1/(2T)$, a legkisebb sáv, amelyen áthallás nélkül átvihető a jel.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}\scriptsize
+\fog{Emelt koszinusz}{ISI-mentes spektrum, amely $f_N$ körül koszinuszosan, páratlan szimmetriával esik le.}
+\fog{Lekerekítés}{a koszinuszos átmenet szélessége $f_N$-hez mérve. 0: téglalap, 1: a sáv kétszeres.}
+\fog{Szemábra}{a vett jel szakaszai egymásra rajzolva. Ha a mintavételnél van nyílás, a döntés hibátlan.}
+\fog{Döntési küszöb}{a szomszédos szintek közötti félút. Ami fölötte van, a nagyobb szintnek számít.}
+\fog{Illesztett szűrő}{fehér zajra a legjobb jel-zaj viszonyt adó vevőszűrő, az adószűrő párja.}
+\fog{Mintavételi fázis}{a jelzési időn belül az a pillanat, amikor a vevő a mintát veszi.}
+\end{minipage}
+\end{resz}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $T$ jelzési idő, $t_0$, $T_0$ mintavételi fázis, $R_s$ jelzési sebesség, $v$ bitsebesség, $L$ szintek száma, $d_k$ a $k$-adik szimbólum, $h_0$ főminta, $h_1$ áthallási minta, $H$ az elemi jel spektruma, $H_V$ vevőszűrő, $f_N$ Nyquist-frekvencia, $f_1$, $f_2$ a lekerekítés eleje és vége, $B$ sávszélesség, $\beta$ lekerekítés, $\Delta$ legrosszabb tartalék, $L_1$, $L_2$ két szintszám, $\delta$ szintköz. ISI: szimbólumközi áthallás.\par}
+\end{oldal}
+
+\begin{oldal}{8}{digitális alapsávi átvitel (PAM, áthallás)}{3}{egy vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (vizsga, 2011.12.20., B csoport, 4. feladat, kiegészítve az 5-ösöm ugyanilyen ábrájú feladatával, NT 295.)}\small
+\begin{minipage}[c]{.64\linewidth}
+A $p(t)$ valós elemi jel egyoldalas spektruma az ábrán látható: $P(f)=1$ egészen $0{,}8$~MHz-ig, onnan az 1~MHz-es pontra (ahol $0{,}5$) szimmetrikusan lecseng, és $1{,}2$~MHz-től 0. a)~Hogyan válasszuk a jelzési időt, hogy a rendszer ISI-mentes legyen? b)~Mi a spektrum technikai neve? c)~Hogyan válasszuk a bitsebességet négyszintű rendszernél? d)~Hány százalékos a lekerekítés?
+\end{minipage}\hfill
+\begin{minipage}[c]{.33\linewidth}\centering
+\begin{tikzpicture}[x=2.25cm,y=1.1cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (0,0)--(1.6,0) node[right]{$f$ [MHz]};
+\draw[-{Stealth[length=4pt]}] (0,0)--(0,1.3) node[left]{$P(f)$};
+\draw[thick] (0,1)--(.8,1) plot[domain=.8:1.2,samples=30] (\x,{.5*(1+cos(deg(pi*(\x-.8)/.4)))}) -- (1.35,0);
+\draw[dashed,black!50] (1,0)--(1,.5)--(0,.5);
+\foreach \x/\t in {.8/0{,}8,1/1,1.2/1{,}2}{\draw (\x,0)--(\x,-.05) node[below]{$\t$};}
+\node[left] at (0,1){1}; \node[left] at (0,.5){0,5};
+\end{tikzpicture}
+\end{minipage}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„elemi jel”, „ISI-mentes”, „jelzési idő”:} digitális alapsávi átvitel (8. téma). Nincs vivő, nincs konstelláció.
+\item \textbf{Spektrumot kapsz, nem időfüggvényt:} a 1.~oldal ábrájának \emph{alsó} sora. A Nyquist-feltétel frekvenciás alakja kell.
+\item \textbf{„szimmetrikusan lecseng”, „ahol 0,5”:} ez a jel, hogy a felezőpont a kulcs. A szöveg szinte megmondja $f_N$-et.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből, és mi az, amit te teszel hozzá?}
+\begin{olvasotabla}
+\ov{„valós elemi jel egyoldalas spektruma”}{csak a pozitív frekvenciák vannak rajzolva. Valós jelnél a negatív oldal ennek tükörképe.}{$P(-f)=P(f)$}{\SZ}
+\ov{„$P(f)=1$ egészen $0{,}8$~MHz-ig”}{itt kezdődik a lekerekítés}{$f_1=0{,}8$~MHz}{\AD}
+\ov{„az 1~MHz-es pontra (ahol 0,5) szimmetrikusan”}{a spektrum felezőpontja, és körülötte páratlan szimmetria: ez a Nyquist-feltétel}{$f_N=1$~MHz}{\AD}
+\ov{„1,2~MHz-től 0”}{a lekerekítés vége, egyben az alapsávi sávszélesség}{$f_2=B=1{,}2$~MHz}{\AD}
+\ov{„ISI-mentes”}{a Nyquist-feltétel: az $1/T$-vel eltolt spektrumok összege lapos}{$\frac{1}{2T}=f_N$}{feltétel}
+\ov{„jelzési időt”}{egy szimbólum ideje}{$T$}{\KE}
+\ov{„négyszintű”}{egy szimbólum $\ld4=2$ bitet visz}{$L=4$}{\AD}
+\ov{„bitsebességet”, „lekerekítés”}{$v=R_s\ld L$, és a koszinuszos átmenet relatív szélessége}{$v$, $\beta$}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Rajzold mellé az eltolt példányt}\scriptsize
+\begin{minipage}[c]{.4\linewidth}\centering
+\begin{tikzpicture}[x=2.9cm,y=1.1cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (0,0)--(2.1,0) node[below]{$f$};
+\draw[-{Stealth[length=4pt]}] (0,0)--(0,1.35);
+\draw[thick] (0,1)--(.8,1) plot[domain=.8:1.2,samples=30] (\x,{.5*(1+cos(deg(pi*(\x-.8)/.4)))}) -- (1.3,0);
+\draw[thick,dashed,cB] (.7,0)--(.8,0) plot[domain=.8:1.2,samples=30] (\x,{.5*(1-cos(deg(pi*(\x-.8)/.4)))}) -- (2,1);
+\draw[cD,line width=1pt] (.8,1.04)--(1.2,1.04);
+\node[cD,above] at (1,1.04) {összeg $=1$};
+\foreach \x/\t in {.8/0{,}8,1/1,1.2/1{,}2,2/2}{\draw (\x,0)--(\x,-.05) node[below]{$\t$};}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.58\linewidth}
+Rajzold a spektrum mellé a $2f_N$-nel ($=1/T$-vel) eltolt példányát. Ha az $f_N$ körüli átmenetben a kettő összege mindenhol 1, a feltétel teljesül. Itt ez igaz, mert a görbe $f_N$-re páratlan szimmetriájú: amennyivel $0{,}9$~MHz-en 0,5 fölött van, annyival $1{,}1$~MHz-en alatta. Ha nem szimmetrikus a görbe, nincs olyan $T$, amellyel ISI-mentes lenne.
+
+Fekete: $P(f)$, {\color{cB}szaggatott}: a $2$~MHz-cel eltolt példány, $P(f-2\un{MHz})$. Ez a negatív frekvenciás fél, eltolva. A $0{,}8\ldots1{,}2$~MHz-es szakaszon a kettő összege végig 1.
+\end{minipage}
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{a) Jelzési idő.} \textbf{Képlet:} $f_N=\dfrac{1}{2T}$.
+\textbf{Rendezve:} $T=\dfrac{1}{2f_N}$.
+\textbf{Behelyettesítés:} $T=\dfrac{1}{2\cdot10^6\un{Hz}}$.
+\textbf{Számolva:} $T=\mathbf{0{,}5\,\mu s}$, vagyis $R_s=2$~MBd. Ugyanez a rajzból: $1/T=f_1+f_2=0{,}8+1{,}2=2$~MHz.
+Lassabb is lehet ($T=k\cdot0{,}5\,\mu$s), mert $p(t)$ nullhelyei ezeken a helyeken vannak. Rövidebb nem.\par
+\textbf{b)} Emelt koszinuszos (Nyquist-) spektrum.\par
+\textbf{c) Bitsebesség.} \textbf{Képlet:} $v=R_s\ld L$.
+\textbf{Behelyettesítés:} $v=2\un{MBd}\cdot\ld4=2\cdot2$.
+\textbf{Számolva:} $v=\mathbf{4}$~\textbf{Mbit/s}.\par
+\textbf{d) Lekerekítés.} \textbf{Képlet:} $B=(1+\beta)f_N$.
+\textbf{Rendezve:} $\beta=\dfrac{B}{f_N}-1$.
+\textbf{Behelyettesítés:} $\beta=\dfrac{1{,}2}{1}-1$.
+\textbf{Számolva:} $\beta=0{,}2$, vagyis $\mathbf{20\,\%}$. Ellenőrzés a másik képlettel: $\beta=\frac{f_2-f_1}{f_2+f_1}=\frac{0{,}4}{2}=0{,}2$.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item $1/T=2f_N=2$~MHz, nem $1$ és nem $1{,}2$~MHz. A sáv széle ($f_2$) csak a lekerekítéshez kell.
+\item Négyszintű rendszernél a jelzési sebesség ugyanaz (a spektrum dönti el), csak a bitsebesség duplázódik.
+\item A lekerekítést $f_N$-hez mérjük, nem $f_2$-höz: $\frac{0{,}2}{1}$, nem $\frac{0{,}2}{1{,}2}$.
+\end{itemize}
+\end{figyelj}
+
+\begin{tipusok}{Mit vigyél tovább: bármely Nyquist-spektrumnál ugyanígy}\scriptsize
+Keresd a felezőpontot ($f_N$), ellenőrizd a szimmetriát, utána $R_s=2f_N$, $v=R_s\ld L$, $\beta=B/f_N-1$. Háromszög és $\cos^2$ spektrumnál a lekerekítés 100\,\%-os ($f_1=0$), ezért $f_N=B/2$ és $R_s=B$.
+\end{tipusok}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $p(t)$ elemi jel, $P(f)$ a spektruma, $f$ frekvencia, $f_1$, $f_2$ a lekerekítés eleje és vége, $f_N$ felezőpont (Nyquist-frekvencia), $B$ sávszélesség, $T$ jelzési idő, $k$ egész szám, $R_s$ jelzési sebesség, $L$ szintek száma, $v$ bitsebesség, $\beta$ lekerekítés. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \VA{} mi döntjük el, \KE{} ezt kérdezik.\par}
+\end{oldal}
+
+\begin{oldal}{8}{digitális alapsávi átvitel (PAM, áthallás)}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (Moodle-elővizsga, 2020.05.26., Q2, 3 pont, ALL-IN 2. oldal, NT 279.)}\small
+\begin{minipage}[c]{.72\linewidth}
+Egy $T$ jelzési idejű, bináris alapsávi PAM rendszer elemi jele az ábrán látható. a)~Rajzolja fel az alapsávi PAM jelet, ha az átvinni kívánt bitsorozat \ldots-0-1-1-0-0-1-\ldots, és az 1-et $+1$, a 0-t pedig $-1$ értékű amplitúdó ($d_k$) jeleníti meg! b)~Keletkezik-e itt szimbólumközti áthallás, ha a mintavétel fázisa $T_0=3T/4$? c)~Rajzolja fel egy négyszintű jel szemábráját, ahol a $d_k$ értékek $-3,-1,+1,+3$ amplitúdójúak, és állapítsa meg, alkalmas-e ez az elemi jel négyszintű rendszer üzemeltetésére!
+\end{minipage}\hfill
+\begin{minipage}[c]{.25\linewidth}\centering
+\begin{tikzpicture}[x=.9cm,y=.75cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (-0.3,0)--(2.5,0) node[below]{$t$};
+\draw[-{Stealth[length=4pt]}] (0,0)--(0,1.7) node[right]{$h(t)$};
+\draw[line width=1.1pt] (-0.3,0)--(0,0)--(0,1.25)--(1,1.25)--(1,.45)--(2,.45)--(2,0)--(2.3,0);
+\node[left] at (0,1.25){1,25}; \node[left] at (0,.45){0,45};
+\node[below] at (1,0){$T$}; \node[below] at (2,0){$2T$};
+\draw[dashed,black!50] (.75,0)--(.75,1.25); \draw[dashed,black!50] (1.75,0)--(1.75,.45);
+\end{tikzpicture}
+\end{minipage}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„alapsávi PAM”, „elemi jel”, „szimbólumközti áthallás”, „szemábra”:} 8. téma, és itt a szöveg ki is mondja.
+\item \textbf{Időfüggvényt kapsz:} az 1.~oldal ábrájának \emph{felső} sora. Leolvasod a mintákat, összeadod, megkeresed a legrosszabb esetet.
+\item \textbf{Ugyanez a feladat más számokkal:} 2013.12.16. 9. (8B lap, 1,15 és 0,25). Itt más a szám, és más lesz a válasz.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből és az ábráról?}
+\begin{olvasotabla}
+\ov{ábra: 1,25 a $(0,T)$ szakaszon}{az elemi jel a saját jelzési idejében}{$h_0=1{,}25$}{\AD}
+\ov{ábra: 0,45 a $(T,2T)$ szakaszon}{a következő szimbólum idejébe lógó rész: ez okozza az áthallást}{$h_1=0{,}45$}{\AD}
+\ov{„bináris”, „1-et $+1$, a 0-t $-1$”}{két szint, a bitek leképezése}{$L=2$, $d_k=\pm1$}{\AD}
+\ov{„\ldots-0-1-1-0-0-1-\ldots”}{a szimbólumsorozat}{$-1,+1,+1,-1,-1,+1$}{\SZ}
+\ov{„a mintavétel fázisa $T_0=3T/4$”}{minden jelzési idő $3/4$-énél veszünk mintát. A lépcsős jelnél a rés belsejében vagyunk, a minta a rés értéke.}{$t_0=3T/4$}{\AD}
+\ov{„négyszintű, $-3,-1,+1,+3$”}{négy szint, a küszöbök félúton}{$L=4$, küszöb $0,\pm2h_0=\pm2{,}5$}{\AD, \SZ}
+\ov{„alkalmas-e”}{nyitott-e a szem a legrosszabb esetben}{$\Delta>0$?}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés és 4. lépés: rajzolj, aztán számolj}\scriptsize
+\begin{minipage}[c]{.42\linewidth}\centering
+\begin{tikzpicture}[x=.55cm,y=.42cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (0,0)--(7.4,0) node[below]{$t$};
+\draw[-{Stealth[length=4pt]}] (0,-2)--(0,2.2);
+\draw[line width=1pt] (0,-1.25)--(1,-1.25)--(1,.8)--(2,.8)--(2,1.7)--(3,1.7)--(3,-.8)--(4,-.8)--(4,-1.7)--(5,-1.7)--(5,.8)--(6,.8)--(6,.45)--(7,.45)--(7,0);
+\foreach \x/\b in {.5/0,1.5/1,2.5/1,3.5/0,4.5/0,5.5/1} \node at (\x,2.5) {\b};
+\node[left] at (0,1.7){1,7}; \node[left] at (0,.8){0,8}; \node[left] at (0,-1.7){$-1{,}7$};
+\foreach \x in {1,...,7} \draw[dashed,black!35] (\x,-1.9)--(\x,1.9);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.56\linewidth}
+\textbf{a)} Minden résben $y_k=h_0d_k+h_1d_{k-1}$. Az első rés előzménye ismeretlen ($-1{,}25\pm0{,}45$), az utolsó után $h_1d_k=0{,}45$-os farok jön.
+\textbf{Behelyettesítés} a 2. résre: $y_2=1{,}25\cdot(+1)+0{,}45\cdot(-1)$.
+\textbf{Számolva:} $y_2=0{,}8$, a többi: $1{,}7$, $-0{,}8$, $-1{,}7$, $0{,}8$.\par
+\textbf{b)} $3T/4$-nél $h_1=0{,}45\ne0$, tehát \textbf{van áthallás}. Kétszintű döntésnél nem okoz hibát: a minták $\pm0{,}8$ és $\pm1{,}7$, mind a 0-s küszöb jó oldalán.
+\end{minipage}
+
+\smallskip
+\textbf{c) Négy szint.} \textbf{Képlet:} $\Delta=h_0-(L-1)|h_1|$.
+\textbf{Behelyettesítés:} $\Delta=1{,}25-(4-1)\cdot0{,}45$.
+\textbf{Számolva:} $\Delta=1{,}25-1{,}35=\mathbf{-0{,}1}<0$, a szem zárt, \textbf{nem alkalmas}.
+Konkrét eset számmal: $d_k=+1$, $d_{k-1}=+3$: $y_k=1{,}25+1{,}35=2{,}6>2{,}5$, a vevő $+3$-at dönt $+1$ helyett. Fordítva is: $d_k=+3$, $d_{k-1}=-3$: $y_k=3{,}75-1{,}35=2{,}4<2{,}5$, $+1$-et dönt.
+
+\smallskip
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lcccc@{}}
+$d_k$ & $-3$ & $-1$ & $+1$ & $+3$\\\hline
+$y_k=1{,}25d_k\pm1{,}35$ (legrosszabb szomszéd) & $-5{,}1\ldots-2{,}4$ & $-2{,}6\ldots0{,}1$ & $-0{,}1\ldots2{,}6$ & $2{,}4\ldots5{,}1$\\
+helyes tartomány (küszöbök $0$, $\pm2{,}5$) & $<-2{,}5$ & $-2{,}5\ldots0$ & $0\ldots2{,}5$ & $>2{,}5$\\
+\end{tabular}\par
+Minden szint tartománya átlóg a szomszédba, ezért zárt a szem. Legfeljebb $L<1+\frac{1{,}25}{0{,}45}=3{,}78$, vagyis 3 szint férne el.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item \textbf{A vizsgán ez történt:} a hallgató $2{,}6>2$-vel érvelt. A küszöb $2h_0=2{,}5$, mert a szintek $h_0$-szorosai. Itt a következtetés így is jó lett, de egy $2{,}4$-es mintánál már rosszul döntött volna.
+\item „Van-e áthallás?” és „okoz-e hibát?” két külön kérdés: b)-ben van áthallás, de nem okoz hibát.
+\item A 8B lap (1,15 és 0,25) ugyanerre a kérdésre „alkalmas”-t ad. A rajz ugyanaz, a válasz a számokon múlik.
+\end{itemize}
+\end{figyelj}
+
+\begin{tipusok}{Mit vigyél tovább: lépcsős elemi jelnél mindig így}\scriptsize
+Olvasd le a mintavételi fázisnál $h_0$-t és $h_1$-et. Kétszintű döntés: hibátlan, ha $h_0>|h_1|$. $L$ szint: alkalmas, ha $h_0>(L-1)|h_1|$, vagyis $L<1+h_0/|h_1|$. A válasz mellé mindig írj egy konkrét legrosszabb esetet számmal és a $\pm2h_0$ küszöbbel. Ha a mintavételi fázis a lépcső szélére esik, a minta nem egyértelmű, ezt írd le.
+\end{tipusok}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $T$ jelzési idő, $T_0$, $t_0$ a mintavétel fázisa, $h(t)$ elemi jel, $h_0$ főminta, $h_1$ áthallási minta, $d_k$ a $k$-adik szimbólum, $d_{k-1}$ az előző, $y_k$ vett minta, $L$ szintek száma, $\Delta$ legrosszabb tartalék. PAM: impulzus-amplitúdómoduláció. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
+\end{oldal}

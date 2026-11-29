@@ -1,0 +1,244 @@
+% 12. téma segédlet: cellás mobilhálózat (GSM, CDMA)
+% Források: Kidolgozott_feladatok/lapok/t12.tex, Felkeszito_vizsga/temak/t12.tex, gyakorlati tankönyv 2. szakasz 8. és 9. fejezet (11., 12. gyakorlat),
+% nagy tankönyv 12. fejezet (399-427. oldal), ALL-IN 2020.05.26. Q8, 2022.05.24. 6. d) (html/data/_vizsga2022.js).
+
+\begin{oldal}{12}{cellás mobilhálózat (GSM, CDMA)}{1}{mennyiségek, hálózati elemek és képletek}
+
+\begin{resz}{Számok: melyik sáv, melyik csatorna?}
+\begin{jeltabla}
+\jm{25~MHz}{GSM 900 sávja}{irányonként: 890\ldots915~MHz fel (mobil felé adó), 935\ldots960~MHz le.}{Hz}
+\jm{200~kHz}{vivőköz}{egy FDM-vivő sávja. Ebből jön a vivők száma.}{Hz}
+\jm{$N_v$}{vivők (FDM-csatornák) száma}{GSM 900-ban $25\un{MHz}/200\un{kHz}-1=124$, a szélső védősáv miatt eggyel kevesebb.}{1}
+\jm{8}{időrés vivőnként}{TDMA: egy vivőn 8 beszélgetés felváltva.}{1}
+\jm{$T_F$, $T_r$}{keretidő, időrés}{$T_F=4{,}615$~ms, egy időrés $T_F/8=577\,\mu$s.}{s}
+\jm{$N$ (FRF)}{klaszterméret}{ennyi cellán oszlik szét az összes vivő, aztán a minta ismétlődik. Lehet 1, 3, 4, 7, 9, 12.}{1}
+\jm{$i$, $l$}{lépésszámok}{a hatszögrácson ennyit lépünk két irányban az azonos vivőjű celláig.}{1}
+\jm{$\rho_c$, $D$}{cellasugár, újrafelhasználási távolság}{az azonos vivőt használó két cella középpontjának távolsága $D$.}{m}
+\jm{$N_c$, $T_v$, $T_c$}{cellák száma, terület, cellaterület}{a város lefedéséhez kellő cellák: $T_v/T_c$.}{1, m$^2$}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{Hálózati elemek: ki mit tud?}
+\begin{jeltabla}
+\jm{MS, SIM}{mobil, előfizetői kártya}{a készülék és benne a kártya, rajta az azonosító (IMSI) és a titkos kulcs ($K_i$).}{}
+\jm{BTS}{bázisállomás}{a rádiós adó-vevő, egy cellát lát el.}{}
+\jm{BSC}{bázisállomás-vezérlő}{több BTS-t vezérel, rádiós erőforrást oszt, hívásátadást intéz.}{}
+\jm{MSC}{mobilkapcsoló központ}{a hívásokat kapcsolja a saját területén.}{}
+\jm{VLR}{látogatói regiszter}{az MSC területén éppen tartózkodó előfizetők adatai, a barangolóké is.}{}
+\jm{HLR}{honi regiszter}{a saját előfizetők adatai, és hogy melyik VLR alatt vannak éppen. Csak a honi hálózatban van.}{}
+\jm{GMSC}{átjáró MSC}{a hálózatba kívülről érkező hívást fogadja, és megkérdezi a HLR-t.}{}
+\jm{AuC}{hitelesítő központ}{a SIM titkos kulcsát ismeri, ez állítja elő a hitelesítéshez a $\mathit{RAND}$, $\mathit{SRES}$, $K_c$ hármast.}{}
+\jm{EIR, SMSC, FNR}{készülék-\-nyilvántartó, SMS-központ, számhordozási adatbázis}{a készülék (IMEI) tiltólistája, az SMS tárolója, a hordozott számok nyilvántartása.}{}
+\end{jeltabla}
+\end{resz}
+
+\begin{resz}{Képletek: mit kell fejből tudni, és mi jön belőle}
+\begin{keplettabla}
+\kp{N_v=\frac{25\un{MHz}}{200\un{kHz}}-1=124}{\FB\Hj}{GSM 900 vivői. A vizsgafeladat csak a „GSM”-et vagy a „TDM”-et írja.}
+\kp{N=i^2+il+l^2}{\LV}{a hatszögrács lépéseiből. Megengedett értékek: 1, 3, 4, 7, 9, 12.}
+\kp{D=\rho_c\sqrt{3N}}{\LV}{újrafelhasználási távolság. Nagyobb $N$: messzebb az azonos vivő, kisebb az interferencia.}
+\kp{N_{kl}=8N_v,\qquad N_{cella}=\frac{8N_v}{N}}{\LV}{egyidejű hívások klaszterenként és cellánként: minden vivő egyszer szerepel a klaszterben, 8 időréssel.}
+\kp{N_\Sigma=8N_v\frac{N_c}{N}}{\LV}{egyidejű hívások a városban: hány klaszter fér el, szorozva egy klaszterrel.}
+\kp{T_F=\frac{120}{26}\un{ms}=4{,}615\un{ms},\quad T_r=577\,\mu\mathrm s}{\FB}{a TDMA keret és az időrés. Ritkán kérdezik.}
+\kp{\mathit{SRES}=A_3(K_i,\mathit{RAND}),\quad K_c=A_8(K_i,\mathit{RAND})}{\FB}{hitelesítés: a hálózat véletlen számot küld, a SIM és az AuC ugyanazzal a kulccsal számol, és összevetik.}
+\kp{t_G=2(t_k+t_f)+t_m}{\LV}{GSM-késleltetés: kódolás és keretezés mindkét irányban, plusz a hálózat.}
+\kp{x=b\,c,\qquad Z=\sum_{\text{bit}}y\,c,\qquad\hat b=\operatorname{sgn}Z}{\FB}{CDMA: az adó a bitet a kóddal szorozza, a vevő a vett összeget szorozza a saját kódjával, bitidőnként összead, és az előjel dönt.}
+\end{keplettabla}
+\end{resz}
+\end{oldal}
+
+\begin{oldal}{12}{cellás mobilhálózat (GSM, CDMA)}{2}{feladattípusok, döntések, buktatók, fogalmak}
+
+\begin{tipusok}{Melyik feladattípus? Ismerd fel a szövegből, és így kezdj}
+\begin{tipustabla}
+\tp{„$N=7$”, „Frequency Reuse Factor”, „rajzoljon klasztert”}{klaszter rajza}{Középső hatszög és körülötte hat. A szomszéd klaszterek ugyanilyen minták.}{NT 400.}
+\tp{„70 FDM-csatornával”, „hány aktív előfizető”}{egyidejű hívások}{$8N_v$ a klaszterben, $8N_v/N$ egy cellában. Írd le, melyiket kérdezik.}{12A, NT 400., 402.}
+\tp{„Budapest”, „Győr”, „cellasugár”, „terület”}{hívások a városban}{Cellaterület, cellaszám, klaszterszám, majd $8N_v\cdot N_c/N$.}{12A és kieg., NT 402., 408.}
+\tp{„barangol (roaming)”, „melyik HLR”, „melyik eszközhöz érkezik”}{hívás útja}{Rajzold fel a két hálózatot. A hívó a saját BTS-ével kezd, a HLR mindig a hívott honi hálózatában van.}{12B, NT 403., 405., 410., 411.}
+\tp{„hitelesítés”, „A3, A8, A5”, „AuC”}{hitelesítés}{$\mathit{RAND}$ ki, $\mathit{SRES}$ vissza, $K_c$ a titkosításhoz. A titkos kulcs nem megy át a levegőn.}{12B kieg., NT 407.}
+\tp{„VAD”, „EIR”, „FNR”, „betűszavak”}{fogalmak}{Egy mondat mindegyikről (1.~oldal táblája).}{NT 408., 413.}
+\tp{„SMS”, „hordozott szám”, „hívásátadás”}{folyamatok lépései}{Sorold fel az elemeket a hívótól a hívottig.}{NT 417., 419., 421., 425.}
+\tp{„késleltetés a GSM-ben”}{késleltetés}{Kódolás, keretezés oda-vissza, plusz hálózat.}{NT 422.}
+\tp{„CDMA”, „szórókód”, „vett jel”, „dekódolja”}{CDMA visszaállítás}{Szorozd a vett jelet a kóddal szeletenként, bitidőnként add össze, az előjel a bit.}{NT 414.}
+\end{tipustabla}
+{\scriptsize\color{keret}NT: a nagy tankönyv (Nyomtatasra mappa, „2 Nagy tankönyv” fájl) oldalszáma. 12A, 12B: a kidolgozott feladatok lapjai.\par}
+\end{tipusok}
+
+\begin{dont}{Ugyanaz a kérdés, más képlet: mi dönti el, melyik kell?}\scriptsize
+\pont
+\item \textbf{Klaszterben vagy cellában?} „A klaszterben hányan telefonálhatnak”: $8N_v$ (70 vivővel 560). „Egy cellában”: ennek $N$-ed része (80). Koma jegyzetében a 560 tévesen cellánként áll.
+\item \textbf{Hány vivő van?} Ha a feladat megadja (például 70 FDM-csatorna), azzal számolj. Ha csak „GSM 900”, akkor 124.
+\item \textbf{Melyik HLR?} Mindig a \emph{hívott} fél honi hálózatáé, akárhol barangol. A VLR viszont mindig ott van, ahol a készülék éppen tartózkodik.
+\item \textbf{Melyik AuC?} A SIM-et kiadó, honi hálózaté, mert csak az ismeri a titkos kulcsot.
+\item \textbf{CDMA: logikai vagy aritmetikai?} Egy adónál a bit és a kód szorzata a kizáró vagy tagadása. Az összegzett vett jel viszont többszintű, ott aritmetikai szorzás és összegzés kell.
+\end{itemize}
+\end{dont}
+
+\begin{figyelj}\scriptsize
+\pont
+\item A „helyzetéről tudomást szerző eszközök” kérdésénél a rádiós elemek (BTS, BSC) is kellenek. A 2020-as vizsgán ezek kihagyása pontlevonást hozott.
+\item A 124 vivőben benne van, hogy egy 200~kHz-es hely a sáv szélén védősáv. 125 hibás.
+\item Az FRF ($N$) nagy értéke kevesebb vivőt jelent cellánként, de kisebb interferenciát. Mindkettőt mondd meg.
+\item CDMA-nál nem szabad szeletenként dönteni: a szorzat sok helyen 0. Előbb összegezz egy bitidőre.
+\end{itemize}
+\end{figyelj}
+
+\begin{hdoboz}\scriptsize
+\textbf{GSM 900: 25~MHz, 200~kHz, 8 időrés, 124 vivő.} A 11. gyakorlat P.9.3 feladata még megadta, a vizsgafeladatok (2014.01.14. 9., 2014.12.15. 9., 2016.06.07. 3.) nem. \textbf{A hálózati elemek szerepe} (HLR, VLR, AuC). A 12. gyakorlat tanítja.
+\end{hdoboz}
+
+\begin{resz}{Fogalmak egy mondatban}
+\begin{minipage}[t]{.495\linewidth}\scriptsize
+\fog{Cella}{egy bázisállomás által lefedett terület, rajzon hatszög.}
+\fog{Klaszter}{$N$ szomszédos cella, amelyek együtt használják az összes vivőt, mindegyiket egyszer.}
+\fog{FDM, TDM}{frekvenciaosztás (több vivő), időosztás (egy vivőn több időrés). A GSM mindkettőt használja.}
+\fog{Barangolás (roaming)}{az előfizető egy másik szolgáltató hálózatát használja.}
+\fog{Helyzetfrissítés}{a készülék bejelenti, hogy új területre (VLR alá) került. A HLR ezt eltárolja.}
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}\scriptsize
+\fog{Hívásátadás (handover)}{beszélgetés közben a hívás átkerül egy másik cellába.}
+\fog{VAD}{beszédszünet-érzékelés: csendben nem ad a készülék, kisebb az interferencia és a fogyasztás.}
+\fog{Hitelesítés}{a hálózat ellenőrzi, hogy a SIM valódi, a titkos kulcs elküldése nélkül.}
+\fog{CDMA}{kódosztás: mindenki egyszerre és ugyanabban a sávban ad, saját, egymásra merőleges kóddal.}
+\fog{Chip}{a szórókód egy eleme, egy bit több chipből áll.}
+\end{minipage}
+\end{resz}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $N$ klaszterméret, $N_v$ vivők száma, $N_c$ cellák száma, $N_{kl}$, $N_{cella}$ egyidejű hívások. $K_i$ titkos kulcs, $\mathit{RAND}$ véletlen szám, $\mathit{SRES}$ aláírt válasz, $K_c$ titkosító kulcs, $A_3$, $A_5$, $A_8$ algoritmusok. CDMA: kódosztásos többszörös hozzáférés. FRF: frekvencia-újrafelhasználási tényező. IMEI, IMSI: készülék-, illetve előfizető-azonosító.\par}
+\end{oldal}
+
+\begin{oldal}{12}{cellás mobilhálózat (GSM, CDMA)}{3}{egy vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (Moodle-elővizsga, 2020.05.26., Q8, 2 pont, ALL-IN 8. oldal, NT 405.)}\small
+\begin{minipage}[c]{.6\linewidth}
+Az ábrán két különböző GSM-szolgáltató (alfa és béta) hálózatának néhány elemét látja. MS-A1 és MS-A2 is az alfa hálózat előfizetője. Utóbbi a béta hálózatában barangol („roaming”), épp az imént beszélt telefonon MS-A1-el. Most \textbf{MS-A1} hívja MS-A2-t.
+(a)~Melyik hálózati eszközhöz érkezik először információ MS-A2 hívásindításáról?
+(b)~Melyik HLR kerül lekérdezésre a híváshoz kötődően?
+(c)~Melyik eszközök szereznek tudomást MS-A2 béta-hálózatbeni mozgásáról?
+(d)~Melyik eszköz segítségével kerül azonosításra MS-A1 SIM-kártyája?
+\end{minipage}\hfill
+\begin{minipage}[c]{.38\linewidth}\centering
+\begin{tikzpicture}[font=\tiny,b/.style={draw,minimum width=.8cm,minimum height=.32cm,inner sep=1pt}]
+\foreach \n/\x/\y in {AuC/0/2.1,HLR$_\alpha$/.95/2.1,GMSC/1.9/1.4,VLR/0/.7,MSC/.95/.7,BSC/0/0,BTS/.95/0}{\node[b] at (\x,\y) {\n};}
+\node at (1.9,0) {MS-A1}; \node at (.95,-.45) {$\alpha$};
+\foreach \n/\x/\y in {AuC/4.2/2.1,HLR$_\beta$/3.25/2.1,GMSC/2.3/1.4,VLR/4.2/.7,MSC/3.25/.7,BSC/4.2/0,BTS/3.25/0}{\node[b] at (\x,\y) {\n};}
+\node at (2.3,0) {MS-A2}; \node at (3.25,-.45) {$\beta$};
+\draw[dashed] (2.1,-.5)--(2.1,2.4);
+\end{tikzpicture}
+{\tiny\color{keret} Egyszerűsített ábra, az EIR, SMSC és FNR elhagyva.\par}
+\end{minipage}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat nem írja oda}\scriptsize
+\pont
+\item \textbf{„GSM”, „HLR”, „barangol”, „SIM”:} cellás mobilhálózat (12. téma), a hálózati elemek szerepe. Nincs benne szám.
+\item \textbf{Négy kérdés, egy-egy hálózati elem:} mindegyikre egy szabály felel (lent). A válasz mindig „hálózat + elem”, például $\alpha$-AuC.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből?}
+\begin{olvasotabla}
+\ov{„MS-A1 és MS-A2 is az alfa hálózat előfizetője”}{mindkettő honi hálózata $\alpha$: a HLR-jük és az AuC-jük ott van}{HLR$_\alpha$, AuC$_\alpha$}{\AD}
+\ov{„Utóbbi a béta hálózatában barangol”}{MS-A2 most $\beta$ cellájában van, a $\beta$ VLR tartja nyilván}{VLR$_\beta$}{\AD}
+\ov{„épp az imént beszélt \ldots{} MS-A1-el”}{nincs jelentősége, csak megerősíti, hogy MS-A2 elérhető}{}{nem kell}
+\ov{„Most MS-A1 hívja MS-A2-t”}{MS-A1 a hívó, MS-A2 a hívott}{}{\AD}
+\ov{„MS-A2 hívásindításáról”}{ellentmond az előzőnek: a hívó MS-A1. Elírásnak vesszük, és ezt leírjuk.}{}{feltevés}
+\ov{„melyik eszköz(ök)”}{a válasz hálózat és elem párosa}{}{\KE}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés: így indulj. Négy szabály, amely minden barangolós feladatot megold}\scriptsize
+\textbf{1.} A HLR és az AuC mindig az előfizető \emph{honi} hálózatában van. \textbf{2.} A VLR, MSC, BSC, BTS mindig ott van, ahol a készülék \emph{éppen tartózkodik}. \textbf{3.} Hívásnál a hívott HLR-jét kérdezik meg, az mondja meg, melyik VLR alatt van. \textbf{4.} A hívásindítás a hívó saját BTS-énél kezdődik.
+\end{resz}
+
+\begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
+\textbf{(a)} A hívó MS-A1 az $\alpha$ hálózatban van. A rádión először a saját bázisállomása kapja meg a hívásindítást (4.~szabály): $\mathbf{\alpha}$\textbf{-BTS}. (Ha a szöveg szó szerint MS-A2-t érti, a válasz $\beta$-BTS lenne. A feltevést írd le.)\par
+\textbf{(b)} A hívott MS-A2 $\alpha$-előfizető, ezért az $\alpha$ HLR-t kérdezik meg (1. és 3.~szabály): $\mathbf{\alpha}$\textbf{-HLR}. Ez tudja, hogy MS-A2 most a $\beta$ VLR alatt van.\par
+\textbf{(c)} A mozgást a kiszolgáló hálózat rádiós és kapcsoló elemei követik (2.~szabály), és VLR-váltáskor a honi HLR is értesül: $\mathbf{\beta}$\textbf{-BTS}, $\mathbf{\beta}$\textbf{-BSC}, $\mathbf{\beta}$\textbf{-MSC}, $\mathbf{\beta}$\textbf{-VLR} és $\mathbf{\alpha}$\textbf{-HLR}.\par
+\textbf{(d)} A SIM titkos kulcsát csak a honi AuC ismeri (1.~szabály): $\mathbf{\alpha}$\textbf{-AuC}.
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item \textbf{A vizsgán ez történt:} a hallgató c)-re $\alpha$-HLR, $\beta$-MSC, $\beta$-VLR-t írt. A javító: „c helytelen: a BSC is \ldots{} (és persze a BTS)”. A c) és d) együtt így nem ért pontot.
+\item A HLR soha nincs a látogatott hálózatban. Ha a $\beta$-HLR-t írod b)-re, az biztos hiba.
+\item A d)-re nem az EIR a válasz: az a készüléket (IMEI) ellenőrzi, nem a SIM-et.
+\end{itemize}
+\end{figyelj}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $\alpha$, $\beta$ a két szolgáltató hálózata, MS-A1, MS-A2 a két mobil. BTS bázisállomás, BSC bázisállomás-vezérlő, MSC kapcsoló központ, VLR látogatói regiszter, HLR honi regiszter, GMSC átjáró MSC, AuC hitelesítő központ, EIR készüléknyilvántartó, SIM előfizetői kártya, IMEI készülékazonosító. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik.\par}
+\end{oldal}
+
+\begin{oldal}{12}{cellás mobilhálózat (GSM, CDMA)}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
+
+\begin{resz}{A feladat (vizsga, 2022.05.24., 6. feladat d) része, NT 414. Az a)\ldots c) rész a 2020-as klaszterfeladat, NT 400.)}\small
+A CDMA-t 3G rendszerekben alkalmazzák kiterjedten. Az alábbi egyszerű ábrán a legfelső jel két adó jelének összege.
+\textbullet~A vevő „szórókód1”-ének alkalmazásával milyen (logikai/aritmetikai) művelettel jutunk a „vett jel1”-hez?
+\textbullet~Ebből hogyan alakul ki a legalsó sorban látható „jel1”? (Rajzolhat, akár az ábrába is.)
+
+\smallskip\centering
+\begin{tikzpicture}[x=.62cm,y=.32cm,font=\scriptsize]
+\def\sor#1#2#3{\node[left] at (0,#1) {#2}; \draw[black!30] (0,#1)--(22,#1);}
+% összeg
+\sor{0}{összeg $y$}{}
+\draw[thick] (0,0)--(1,0)--(1,-2)--(2,-2)--(2,0)--(3,0)--(3,2)--(4,2)--(5,2)--(5,0)--(6,0)--(6,-2)--(7,-2)--(7,0)--(8,0)--(9,0)--(9,2)--(10,2)--(10,0)--(11,0)--(11,-2)--(12,-2)--(13,-2)--(13,0)--(14,0)--(14,2)--(15,2)--(15,0)--(16,0)--(16,2)--(17,2)--(17,0)--(18,0)--(18,-2)--(19,-2)--(19,0)--(20,0)--(21,0)--(21,-2)--(22,-2);
+\node[left] at (0,2){$+2$}; \node[left] at (0,-2){$-2$};
+% kód
+\sor{-6}{szórókód1 $c_1$}{}
+\foreach \k in {0,4,...,20}{\draw[thick] (\k,-5)--(\k+2,-5); \draw[thick] (\k+2,-5)--(\k+2,-7)--(\k+4,-7);\draw[thick] (\k+4,-7)--(\k+4,-5);}
+% bithatárok
+\foreach \k in {0,4,...,20}{\draw[dashed,cE] (\k,3)--(\k,-8);}
+\foreach \k/\n in {2/1,6/2,10/3,14/4,18/5}{\node[cE] at (\k,3.6) {\n. bit};}
+\end{tikzpicture}\par
+{\raggedright\scriptsize\color{keret}Az ábra a feladatlapéból újrarajzolva, az eleji csonka szakasz nélkül. A szaggatott függőleges vonalak a bithatárok, egy bit négy rácsköz (két chip). A vizsgalapon ezek nincsenek berajzolva.\par}
+\end{resz}
+
+\begin{dont}{1. lépés: melyik téma ez? A feladat kimondja, de mire kíváncsi?}\scriptsize
+\pont
+\item \textbf{„CDMA”, „szórókód”, „két adó jelének összege”:} kódosztásos hozzáférés (12. téma vége).
+\item \textbf{„logikai/aritmetikai”:} a kérdés arra kíváncsi, tudod-e, hogy az összeg nem kétértékű ($0$, $\pm2$), ezért nem lehet logikai művelettel kezelni.
+\item \textbf{Nincs szám a szövegben:} minden adat az ábrán van. Az első lépés az ábra felosztása bitekre.
+\end{itemize}
+\end{dont}
+
+\begin{resz}{2. lépés: mit olvasol ki a szövegből és az ábráról?}
+\begin{olvasotabla}
+\ov{„két adó jelének összege”}{két CDMA-adó szól egyszerre, a vevő a kettő összegét kapja}{$y=b_1c_1+b_2c_2$}{\AD}
+\ov{ábra: az összeg szintjei}{$0$ és $\pm2$: ahol a két adó egyezik, ott $\pm2$, ahol ellentétes, ott 0}{$y\in\{0,\pm2\}$}{\AD}
+\ov{„szórókód1”}{a vevő ismeri az 1. adó kódját: $+1,\ +1,\ -1,\ -1$ bitenként (rácsközönként)}{$c_1$}{\AD}
+\ov{„milyen művelettel jutunk a vett jel1-hez”}{a szorzás fajtája}{$w=y\cdot c_1$}{\KE}
+\ov{„hogyan alakul ki a jel1”}{a bitek visszanyerése: összegzés és döntés}{$Z$, $\hat b$}{\KE}
+\ov{(nincs a szövegben)}{egy bit hossza: ahol a kód mintája újrakezdődik, négy rácsköz}{bithatárok}{\SZ}
+\end{olvasotabla}
+\end{resz}
+
+\begin{resz}{3. lépés és 4. lépés: oszd fel bitekre, szorozz, adj össze}\scriptsize
+\textbf{Művelet.} \textbf{Képlet:} $w_i=y_i\cdot c_{1,i}$ szeletenként. Ez \textbf{aritmetikai szorzás}, mert $y$ háromértékű.\par
+\textbf{Összegzés bitenként.} \textbf{Képlet:} $Z=\sum_{i=1}^{4}w_i$, $\hat b=\operatorname{sgn}Z$.
+\textbf{Behelyettesítés} az 1. bitre: $y=(0,\ -2,\ 0,\ 2)$, $c_1=(+1,\ +1,\ -1,\ -1)$, $Z=0-2-0-2$.
+\textbf{Számolva:} $Z=-4$, $\hat b_1=-1$.
+
+\smallskip
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+bit & 1. & 2. & 3. & 4. & 5. & 6. (csonka)\\\hline
+$y$ szeletei & $0,\ -2,\ 0,\ 2$ & $2,\ 0,\ -2,\ 0$ & $0,\ 2,\ 0,\ -2$ & $-2,\ 0,\ 2,\ 0$ & $2,\ 0,\ -2,\ 0$ & $0,\ -2$\\
+$w=y\,c_1$ & $0,\ -2,\ 0,\ -2$ & $2,\ 0,\ 2,\ 0$ & $0,\ 2,\ 0,\ 2$ & $-2,\ 0,\ -2,\ 0$ & $2,\ 0,\ 2,\ 0$ & $0,\ -2$\\
+$Z$ & $-4$ & $+4$ & $+4$ & $-4$ & $+4$ & $-2$\\
+$\hat b$ (jel1) & $-1$ & $+1$ & $+1$ & $-1$ & $+1$ & $(-1)$\\
+\end{tabular}\par
+\smallskip
+\textbf{Miért tűnik el a másik adó?} A második adó kódja $c_2=(+1,\ -1,\ -1,\ +1)$, és $\sum c_1c_2=1-1+1-1=0$: a két kód ortogonális, a bitidőre vett összegben a másik adó járuléka kiesik. Ezért lesz $|Z|$ mindig 4 (a saját bit kétszerese a két chipre).
+\end{resz}
+
+\begin{figyelj}\scriptsize
+\pont
+\item Ne a vett jel1 egyes szeleteiről dönts: sok helyen 0. A döntés a bitidőre vett összeg előjeléből jön.
+\item A bithatárt a kód ismétlődése adja meg. Rossz helyre téve $Z=0$ jön ki, és nem lehet dönteni.
+\item Az utolsó bitből csak a fele látszik, ott a döntés bizonytalan, ezt írd le.
+\item A 2016.06.07-i 6. feladat ugyanezzel az ábrával kérdezte a CDMA-t (ott az adó kimenetét is rajzolni kellett: $x_1=b\,c_1$).
+\end{itemize}
+\end{figyelj}
+
+{\scriptsize\color{keret}Jelek ezen az oldalon: $y$ a vett összegjel, $y_i$ az $i$-edik szelete, $c_1$, $c_2$ a két adó szórókódja, $c_{1,i}$ az $i$-edik eleme, $b_1$, $b_2$ a két adó bitje ($\pm1$), $w$ a vett jel1 (szorzat), $Z$ a szorzat összege egy bitidőre, $\hat b$ a visszaállított bit, $x_1$ az adó kimenete, $\operatorname{sgn}$ előjelfüggvény. CDMA: kódosztásos többszörös hozzáférés. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
+\end{oldal}

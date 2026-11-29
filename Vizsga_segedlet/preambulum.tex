@@ -1,0 +1,110 @@
+% Vizsgasegédlet: témánként egy kétoldalas lap a kidolgozott A/B feladatok mellé.
+\documentclass[a4paper,10pt,twoside]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[magyar]{babel}
+\usepackage{microtype}
+\usepackage[a4paper,inner=13mm,outer=10mm,top=12mm,bottom=8mm,headsep=2.5mm,headheight=12pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{icomma}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{tabularx,booktabs,array,colortbl}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{adjustbox}
+\usepackage[hidelinks]{hyperref}
+\usepackage{newunicodechar}
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{µ}{\ensuremath{\mu}}
+\newunicodechar{Ω}{\ensuremath{\Omega}}
+\newunicodechar{→}{\ensuremath{\to}}
+
+\definecolor{cA}{RGB}{29,95,196}
+\definecolor{cB}{RGB}{192,84,0}
+\definecolor{cC}{RGB}{122,61,179}
+\definecolor{cD}{RGB}{11,125,112}
+\definecolor{cE}{RGB}{180,36,90}
+\definecolor{cR}{RGB}{28,122,49}
+\definecolor{keret}{gray}{0.35}
+\definecolor{hatter}{gray}{0.95}
+\newcommand{\un}[1]{\,\mathrm{#1}}
+\newcommand{\ld}{\operatorname{ld}}
+\newcommand{\arctg}{\operatorname{arctg}}
+
+\tcbset{base/.style={enhanced,sharp corners,boxrule=.5pt,colframe=keret,colback=white,
+  fonttitle=\sffamily\bfseries\footnotesize,coltitle=black,colbacktitle=hatter,
+  left=1.2mm,right=1.2mm,top=.5mm,bottom=.5mm,toptitle=.3mm,bottomtitle=.3mm,
+  before skip=2.5pt,after skip=2.5pt}}
+\newtcolorbox{resz}[1]{base,title={#1}}
+\newtcolorbox{tipusok}[1]{base,title={#1},colframe=cA,colbacktitle=cA!8}
+\newtcolorbox{figyelj}[1][Mire figyelj: ezeken szokott elcsúszni a megoldás]{base,title={#1},colframe=cE,colbacktitle=cE!8}
+\newtcolorbox{dont}[1]{base,title={#1},colframe=cC,colbacktitle=cC!8}
+\newtcolorbox{hdoboz}[1][H: fejből tudni kell, a vizsgafeladat nem adja meg]{base,title={#1},colframe=cB,colbacktitle=cB!8}
+
+% Címkék a képlettáblában
+\newcommand{\FB}{{\color{cA}\sffamily\bfseries fejből}}
+\newcommand{\LV}{{\color{cC}\sffamily\bfseries levezetve}}
+\newcommand{\Hj}{\textsuperscript{\color{cB}\sffamily\bfseries H}}
+
+% Tábla: jel, név, egy mondat, egység
+\newenvironment{jeltabla}{\scriptsize\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{2pt}%
+  \tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X>{\raggedleft\arraybackslash}p{1.05cm}@{}}%
+  \textbf{Jel} & \textbf{Neve} & \textbf{Mi ez valójában} & \textbf{Egység}\\\hline}{\endtabularx}
+\newcommand{\jm}[4]{#1 & #2 & #3 & #4\\}
+
+% Képlettábla: képlet, fejből vagy levezetve, honnan jön. Minden cella függőlegesen középre igazít,
+% a képlet fölött és alatt 3pt hely van, a sorokat halvány vonal választja el.
+\newenvironment{keplettabla}{\scriptsize\renewcommand{\arraystretch}{1.0}\setlength{\tabcolsep}{3pt}%
+  \renewcommand{\tabularxcolumn}[1]{m{##1}}%
+  \tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}m{.36\linewidth}>{\centering\arraybackslash}m{1.3cm}>{\raggedright\arraybackslash}X@{}}%
+  \textbf{Képlet} & \textbf{Hogyan} & \textbf{Honnan jön, mikor kell}\\\hline}{\endtabularx}
+\newcommand{\kp}[3]{\adjustbox{margin=0pt 3pt}{$\displaystyle #1$} & #2 & #3\\\arrayrulecolor{black!25}\hline\arrayrulecolor{black}}
+
+% Olvasótábla a 3. oldalhoz: szövegrész, mit jelent, jel és érték, honnan van
+\newenvironment{olvasotabla}{\scriptsize\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{2.5pt}%
+  \renewcommand{\tabularxcolumn}[1]{m{##1}}%
+  \tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}m{3.3cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}m{2.6cm}>{\centering\arraybackslash}m{1.45cm}@{}}%
+  \textbf{Ezt olvasod} & \textbf{Ezt jelenti} & \textbf{Jel, érték} & \textbf{Fajtája}\\\hline}{\endtabularx}
+\newcommand{\ov}[4]{#1 & #2 & #3 & #4\\\arrayrulecolor{black!25}\hline\arrayrulecolor{black}}
+\newcommand{\AD}{{\color{cR}\sffamily\bfseries adat}}
+\newcommand{\SZ}{{\color{cD}\sffamily\bfseries számolt}}
+\newcommand{\KE}{{\color{cE}\sffamily\bfseries keresett}}
+\newcommand{\VA}{{\color{keret}\sffamily\bfseries választott}}
+\newcommand{\lepesc}[1]{\par\smallskip{\sffamily\bfseries\color{cA}#1}\par}
+
+% Feladattípus-tábla: kulcsszó, típus, első lépés, kidolgozva
+\newenvironment{tipustabla}{\scriptsize\renewcommand{\arraystretch}{1.12}\setlength{\tabcolsep}{2pt}%
+  \tabularx{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.0cm}@{}}%
+  \textbf{Ha a szövegben ezt látod} & \textbf{Ez a feladat} & \textbf{Így kezdj} & \textbf{Kidolgozva}\\\hline}{\endtabularx}
+\newcommand{\tp}[4]{#1 & #2 & #3 & #4\\}
+
+\newcommand{\pont}{\begin{itemize}[leftmargin=1.1em,itemsep=0pt,topsep=0pt,parsep=0pt,label=\textbullet]}
+\newcommand{\fog}[2]{\textbf{#1:} #2\par}
+
+% Oldal: pontosan egy A4-es oldal, ha kell, kicsinyít. \begin{oldal}{téma száma}{téma címe}{1 vagy 2}{alcím}
+\newsavebox{\oldaldoboz}
+\newlength{\oldalmagas}
+% Minden téma páratlan oldalon kezdődik, így kétoldalas nyomtatásnál új lapra kerül.
+\newcommand{\ujlap}{\clearpage\ifodd\value{page}\else\hbox{}\thispagestyle{empty}\newpage\fi}
+\newenvironment{oldal}[4]{\ifnum#3=1 \ujlap\else\clearpage\fi\markright{#1. #2}%
+  \begin{lrbox}{\oldaldoboz}\begin{minipage}{\textwidth}\setlength{\parskip}{0pt}%
+  {\sffamily\bfseries\Large #1. téma segédlet: #2\par}\vspace{1pt}%
+  {\scriptsize\sffamily\color{keret}#3/4. oldal: #4\par}\vspace{1pt}\hrule height .5pt\vspace{3pt}\footnotesize}%
+ {\end{minipage}\end{lrbox}%
+  \setlength{\oldalmagas}{\dimexpr\ht\oldaldoboz+\dp\oldaldoboz\relax}%
+  \typeout{OLDALMAGASSAG \thepage\space\the\oldalmagas\space/ \the\textheight}%
+  \noindent\adjustbox{max totalheight=\dimexpr\textheight-1pt\relax}{\usebox{\oldaldoboz}}\par}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[LE,RO]{\small\sffamily\thepage}
+\fancyhead[RE]{\small\sffamily Infokommunikáció: vizsgasegédlet a kidolgozott feladatokhoz}
+\fancyhead[LO]{\small\sffamily\nouppercase{\rightmark}}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\emergencystretch=1.5em
+\raggedbottom
