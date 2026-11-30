@@ -151,6 +151,32 @@ Egy TV a DVD-lejátszóval három vezetékpárral ($Y$, $C_b$, $C_r$) van össze
 Írd fel, mit kap a TV, és abból mit számol: $R=Y+C_r$, $B=Y+C_b$, $G=\dfrac{Y-0{,}3R-0{,}11B}{0{,}59}$. Csere esetén a $C_r$ helyére a régi $C_b$ kerül és fordítva. Az $Y$ kábel jó, ezért a TV mindig az eredeti $Y$-t állítja be: a $G$-t úgy számolja, hogy a világosság ugyanaz maradjon.
 \end{resz}
 
+\begin{resz}{Miért ezek a képletek? A jelek útja a cserével}\scriptsize
+\begin{minipage}[c]{.5\linewidth}\centering
+\begin{tikzpicture}[font=\scriptsize,b/.style={draw,align=center,inner sep=2.5pt,minimum height=17mm,minimum width=16mm}]
+\node[b] (D) at (0,0) {DVD\\[2pt]$Y$\\$C_b=B-Y$\\$C_r=R-Y$};
+\node[b] (T) at (4.6,0) {TV\\[2pt]$R=Y+C_r$\\$B=Y+C_b$\\$G$ az $Y$-ból};
+\draw[line width=.9pt] (.8,.45)--(3.8,.45) node[pos=.5,above]{$Y$ (jó)};
+\draw[line width=.9pt,cA] (.8,0)--(1.9,0)--(2.7,-.45)--(3.8,-.45);
+\draw[line width=.9pt,cE] (.8,-.45)--(1.9,-.45)--(2.7,0)--(3.8,0);
+\node[cA,above] at (1.35,-.05){$C_b$}; \node[cE,below] at (1.35,-.45){$C_r$};
+\node[cE,above] at (3.3,-.05){„$C_b$”}; \node[cA,below] at (3.3,-.45){„$C_r$”};
+\end{tikzpicture}\par
+{\bfseries 1. ábra:} a két színkülönbségi kábel keresztbe kötve. Az $Y$ kábel jó.
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}
+\textbf{Miért $R=Y+C_r$?} A definíciót ($C_r=R-Y$) rendezed $R$-re. A TV pontosan ezt teszi, csak nem tudja, hogy a kábelek fel vannak cserélve.\par
+\textbf{Miért kell $G$-hez az $Y$ képlete?} Zöld különbségi jelet nem visznek át. A TV három jelet kap, a harmadik ismeretlen ($G$) az $Y=0{,}3R+0{,}59G+0{,}11B$ egyenletből jön ki.\par
+\textbf{Miért nem változik a világosság?} Mert a TV a $G$-t éppen úgy számolja, hogy az eredeti $Y$ jöjjön ki.
+\end{minipage}\par\smallskip
+\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{5pt}
+\textbf{A b) ellenőrzése:} \begin{tabular}[t]{@{}lccccc@{}}
+szín & fehér & fekete & szürke & zöld & bíbor\\\hline
+$(R,G,B)$ & $(1,\ 1,\ 1)$ & $(0,\ 0,\ 0)$ & $(0{,}5,\ 0{,}5,\ 0{,}5)$ & $(0,\ 1,\ 0)$ & $(1,\ 0,\ 1)$\\
+$C_b=C_r$ & $0$ & $0$ & $0$ & $-0{,}59$ & $0{,}59$\\
+\end{tabular}
+\end{resz}
+
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
 \textbf{a) Fehér ruha.} \textbf{Képlet:} $C_b=B-Y$, $C_r=R-Y$. \textbf{Behelyettesítés:} $R=G=B=1$, $Y=1$, $C_b=1-1$, $C_r=1-1$. \textbf{Számolva:} $C_b=C_r=0$. Két nulla cseréje nem változtat: \textbf{fehér marad}.\par
 \textbf{b) Érzéketlen színek.} A csere akkor nem látszik, ha $C_b=C_r$, vagyis $B-Y=R-Y$, azaz $\mathbf{R=B}$. Ilyen minden szürke, a fehér, a fekete, a zöld és a bíbor.\par
@@ -210,6 +236,35 @@ Egy hangsugárzóra 1~W teljesítményű 1~kHz frekvenciájú jelet vezetve től
 
 \begin{resz}{3. lépés: így indulj. Mennyit kell emelni a szinten?}\scriptsize
 Írd fel a két szintet egymás alá: most 93~dB, kell 120~dB. A különbség 27~dB. Mivel a hangszóró teljesítményéről van szó, a 10-es szorzó kell. Bontsd a 27~dB-t ismert részekre: $27=30-3$, vagyis $1000$-szeres osztva 2-vel.
+\end{resz}
+
+\begin{resz}{Miért így? A dB-létra és a phon}\scriptsize
+\begin{minipage}[c]{.36\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=.11cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (0,90)--(0,126) node[above]{dB};
+\foreach \L/\P in {93/1,103/10,113/100,123/1000} {\draw (-.08,\L)--(.08,\L); \node[left] at (-.08,\L){$\L$}; \node[right] at (.15,\L){$\P$ W};}
+\draw[cE,line width=.9pt] (-.12,120)--(.12,120); \node[cE,right] at (.15,120){\textbf{500 W}};
+\node[cE,left] at (-.08,120){\textbf{120}};
+\draw[-{Stealth[length=3pt]},cE] (1.3,123)--(1.3,120); \node[cE,right,align=left] at (1.3,121.5){$-3$ dB:\\fele};
+\end{tikzpicture}\par
+{\bfseries 1. ábra:} minden $+10$ dB tízszeres teljesítmény.
+\end{minipage}\hfill
+\begin{minipage}[c]{.3\linewidth}\centering
+\begin{tikzpicture}[x=.75cm,y=.5cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (0,0)--(3.6,0) node[below]{$f$};
+\draw[-{Stealth[length=4pt]}] (0,0)--(0,3.2) node[left]{dB};
+\draw[line width=1pt,cA] (.2,2.9) .. controls (1,1.6) and (1.6,1.2) .. (2,1.2) .. controls (2.5,1.2) and (2.8,1) .. (3.4,1.8);
+\draw[dashed] (2,0)--(2,1.2); \node[below] at (2,0){1 kHz};
+\draw[dashed] (.55,0)--(.55,2.35); \node[below] at (.55,0){100};
+\fill (2,1.2) circle (1.5pt); \fill (.55,2.35) circle (1.5pt);
+\end{tikzpicture}\par
+{\bfseries 2. ábra:} egy egyenlő hangosságú görbe: mélyen több dB kell ugyanahhoz a phonhoz.
+\end{minipage}\hfill
+\begin{minipage}[c]{.31\linewidth}
+\textbf{Miért 10-es szorzó?} Teljesítményarányt számolsz: $10\lg(P_2/P_1)$. A 20-as szorzó nyomás- vagy feszültségarányhoz tartozik.\par
+\textbf{Miért phon = dB 1 kHz-en?} A phon skálát így definiálták: egy hang annyi phon, ahány dB-es 1 kHz-es hang ugyanolyan hangosnak hallatszik.\par
+\textbf{Miért nem a fül a c)?} A 109 dB-t műszer méri. A fül csak a phont változtatja (2. ábra).
+\end{minipage}
 \end{resz}
 
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize

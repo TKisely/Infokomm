@@ -263,51 +263,79 @@ Egy $T$ jelzési idejű, bináris alapsávi PAM rendszer elemi jele az ábrán l
 \end{olvasotabla}
 \end{resz}
 
-\begin{resz}{3. lépés és 4. lépés: rajzolj, aztán számolj}\scriptsize
-\begin{minipage}[c]{.42\linewidth}\centering
-\begin{tikzpicture}[x=.55cm,y=.42cm,font=\scriptsize]
-\draw[-{Stealth[length=4pt]}] (0,0)--(7.4,0) node[below]{$t$};
-\draw[-{Stealth[length=4pt]}] (0,-2)--(0,2.2);
-\draw[line width=1pt] (0,-1.25)--(1,-1.25)--(1,.8)--(2,.8)--(2,1.7)--(3,1.7)--(3,-.8)--(4,-.8)--(4,-1.7)--(5,-1.7)--(5,.8)--(6,.8)--(6,.45)--(7,.45)--(7,0);
-\foreach \x/\b in {.5/0,1.5/1,2.5/1,3.5/0,4.5/0,5.5/1} \node at (\x,2.5) {\b};
-\node[left] at (0,1.7){1,7}; \node[left] at (0,.8){0,8}; \node[left] at (0,-1.7){$-1{,}7$};
-\foreach \x in {1,...,7} \draw[dashed,black!35] (\x,-1.9)--(\x,1.9);
-\end{tikzpicture}
+\begin{resz}{3. lépés: a) a PAM jel. Mit kell rajzolni, és miért így?}\scriptsize
+\textbf{Miért ez a képlet?} A PAM jel az elemi jelek összege: $s(t)=\sum_k d_k\,h(t-kT)$. Minden szimbólum elindít egy $d_k$-szoros, $kT$-vel eltolt elemi jelet. Ez két jelzési időn át tart, ezért minden résben két darab adódik össze: a mostani szimbólum eleje ($h_0d_k$) és az előző szimbólum vége ($h_1d_{k-1}$). Mivel az elemi jel lépcsős, a rés belsejében az összeg állandó.\par
+\textbf{Képlet:} $y_k=h_0d_k+h_1d_{k-1}$.
+\textbf{Behelyettesítés} a 2. résre (bit 1, előtte 0): $y_2=1{,}25\cdot(+1)+0{,}45\cdot(-1)$.
+\textbf{Számolva:} $y_2=0{,}8$. A többi rés a táblázatban.\par\smallskip
+\begin{minipage}[c]{.5\linewidth}\centering
+\begin{tikzpicture}[x=.78cm,y=.44cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (0,0)--(7.5,0) node[below]{$t$};
+\draw[-{Stealth[length=4pt]}] (0,-2.1)--(0,2.6) node[left]{$s(t)$};
+\foreach \x in {1,...,7} \draw[dashed,black!30] (\x,-2)--(\x,2);
+\node[below,black!60] at (1,-2){$T$}; \foreach \x in {2,...,7} \node[below,black!60] at (\x,-2){$\x T$};
+\draw[black!45,densely dotted,line width=.8pt] (0,-1.25)--(1,-1.25)--(1,1.25)--(3,1.25)--(3,-1.25)--(5,-1.25)--(5,1.25)--(6,1.25)--(6,0);
+\draw[dashed,cE] (0,-1.7)--(1,-1.7); \draw[dashed,cE] (0,-.8)--(1,-.8);
+\draw[line width=1.1pt,cA] (1,-.8)--(1,.8)--(2,.8)--(2,1.7)--(3,1.7)--(3,-.8)--(4,-.8)--(4,-1.7)--(5,-1.7)--(5,.8)--(6,.8)--(6,.45)--(7,.45)--(7,0);
+\foreach \x/\b in {.5/0,1.5/1,2.5/1,3.5/0,4.5/0,5.5/1} \node at (\x,2.25) {\b};
+\node[left] at (0,1.7){1,7}; \node[left] at (0,.8){0,8}; \node[left] at (0,-.8){$-0{,}8$}; \node[left] at (0,-1.7){$-1{,}7$};
+\end{tikzpicture}\par
+{\bfseries 2. ábra:} a PAM jel (kék). Pontozva: ugyanez áthallás nélkül ($\pm1{,}25$).
 \end{minipage}\hfill
-\begin{minipage}[c]{.56\linewidth}
-\textbf{a)} Minden résben $y_k=h_0d_k+h_1d_{k-1}$. Az első rés előzménye ismeretlen ($-1{,}25\pm0{,}45$), az utolsó után $h_1d_k=0{,}45$-os farok jön.
-\textbf{Behelyettesítés} a 2. résre: $y_2=1{,}25\cdot(+1)+0{,}45\cdot(-1)$.
-\textbf{Számolva:} $y_2=0{,}8$, a többi: $1{,}7$, $-0{,}8$, $-1{,}7$, $0{,}8$.\par
-\textbf{b)} $3T/4$-nél $h_1=0{,}45\ne0$, tehát \textbf{van áthallás}. Kétszintű döntésnél nem okoz hibát: a minták $\pm0{,}8$ és $\pm1{,}7$, mind a 0-s küszöb jó oldalán.
+\begin{minipage}[c]{.47\linewidth}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccccc@{}}
+rés & 1. & 2. & 3. & 4. & 5. & 6. & 7.\\\hline
+bit & 0 & 1 & 1 & 0 & 0 & 1 & \\
+$d_k$ & $-1$ & $+1$ & $+1$ & $-1$ & $-1$ & $+1$ & \\
+$d_{k-1}$ & ? & $-1$ & $+1$ & $+1$ & $-1$ & $-1$ & $+1$\\
+$y_k$ & $-1{,}25\pm0{,}45$ & $0{,}8$ & $1{,}7$ & $-0{,}8$ & $-1{,}7$ & $0{,}8$ & $0{,}45$\\
+\end{tabular}\par\smallskip
+\textbf{Rajzold így:} előbb halványan a $\pm1{,}25$-ös lépcsőt. Utána minden rést tolj el $+0{,}45$-tel, ha az \emph{előző} bit 1, és $-0{,}45$-tel, ha 0. Az 1. rés előzménye ismeretlen (szaggatva). A 7. résben csak az utolsó 1-es farka van.
 \end{minipage}
+\end{resz}
 
-\smallskip
-\textbf{c) Négy szint.} \textbf{Képlet:} $\Delta=h_0-(L-1)|h_1|$.
+\begin{resz}{4. lépés: b) van-e áthallás, és okoz-e hibát?}\scriptsize
+\textbf{Miért ezt nézzük?} Áthallás akkor nincs, ha a mintavétel pillanatában minden \emph{más} szimbólum elemi jele 0. Ez a Nyquist-feltétel időbeli alakja: $h(t_0+nT)=0$ minden $n\ne0$-ra. Itt az előző szimbólum elemi jele a mintavételkor éppen a második szakaszában jár: $h(T+3T/4)=h(7T/4)=0{,}45\ne0$. Tehát \textbf{van áthallás}.\par
+\textbf{Okoz-e hibát? Ez külön kérdés.} Kétszintű döntésnél a küszöb 0. A legrosszabb eset az, amikor az előző szimbólum ellentétes: $|y_k|=1{,}25-0{,}45=0{,}8>0$. Minden minta a küszöb jó oldalán van ($\pm0{,}8$, $\pm1{,}7$ a 2. ábrán), ezért \textbf{nem okoz hibás döntést}.
+\end{resz}
+
+\begin{resz}{5. lépés: c) szemábra négy szintre}\scriptsize
+\begin{minipage}[c]{.42\linewidth}\centering
+\begin{tikzpicture}[x=2.5cm,y=.23cm,font=\scriptsize]
+\draw[black!40] (0,-5.1)--(0,5.1); \draw[black!40] (1,-5.1)--(1,5.1);
+\foreach \y in {5.1,4.2,3.3,2.4} \draw[cA,line width=.8pt] (0,\y)--(1,\y);
+\foreach \y in {2.6,1.7,.8,-.1} \draw[cD,line width=.8pt] (0,\y)--(1,\y);
+\foreach \y in {.1,-.8,-1.7,-2.6} \draw[cB,line width=.8pt] (0,\y)--(1,\y);
+\foreach \y in {-2.4,-3.3,-4.2,-5.1} \draw[cC,line width=.8pt] (0,\y)--(1,\y);
+\foreach \y in {2.5,0,-2.5} \draw[dashed,line width=.6pt] (-.05,\y)--(1.08,\y);
+\node[right] at (1.08,2.5){$2{,}5$}; \node[right] at (1.08,0){$0$}; \node[right] at (1.08,-2.5){$-2{,}5$};
+\draw[dotted,line width=.7pt] (.75,-5.6)--(.75,5.6);
+\foreach \y in {2.5,0,-2.5} \draw[cE,line width=.9pt] (.75,\y) ellipse (.1 and 1.1); \node[below] at (.75,-5.6){$3T/4$};
+\node[below] at (0,-5.6){$0$}; \node[below] at (1,-5.6){$T$};
+\node[left,cA] at (0,3.75){$d_k=+3$}; \node[left,cD] at (0,1.25){$+1$}; \node[left,cB] at (0,-1.25){$-1$}; \node[left,cC] at (0,-3.75){$-3$};
+\node[left] at (0,5.1){5,1}; \node[left] at (0,-5.1){$-5{,}1$};
+\end{tikzpicture}\par
+{\bfseries 3. ábra:} szemábra. Piros kör: két sáv átfed.
+\end{minipage}\hfill
+\begin{minipage}[c]{.55\linewidth}
+\textbf{Mi a szemábra?} Az oszcilloszkóp képe: a vett jelet $T$ hosszú darabokra vágod, és a darabokat egymásra rajzolod. Lépcsős elemi jelnél egy darab egy vízszintes vonal, értéke $y_k=1{,}25d_k+0{,}45d_{k-1}$. Négy $d_k$ és négy $d_{k-1}$ összesen 16 vonalat ad. A darabok határán a jel ugrik, ezért a széleken függőleges vonalak vannak.\par
+\textbf{Rajzold így:} a négy névleges szint $1{,}25\cdot(\pm1,\ \pm3)$, vagyis $\pm1{,}25$ és $\pm3{,}75$. Mindegyik köré rajzolj négy vonalat $\pm0{,}45$ és $\pm1{,}35$ távolságra. Egy $d_k$ négy vonala egy sáv, szélessége $2\cdot1{,}35=2{,}7$. A küszöbök a névleges szintek között félúton vannak: $0$ és $\pm2{,}5$.\par
+\textbf{Mit látsz?} A $+1$ sáv teteje $2{,}6$, a $+3$ sáv alja $2{,}4$. A két sáv átfedi egymást, a küszöb ($2{,}5$) belelóg mindkettőbe: \textbf{a szem zárt}.
+\end{minipage}\par\smallskip
+\textbf{Honnan a képlet?} A szomszédos névleges szintek $2h_0$-ra vannak, a küszöb félúton, ezért egy minta legfeljebb $h_0$-t térhet el a saját szintjétől. A legnagyobb áthallás $(L-1)|h_1|$, mert a legnagyobb $|d_{k-1}|$ éppen $L-1=3$. A legrosszabb tartalék ezek különbsége.\par
+\textbf{Képlet:} $\Delta=h_0-(L-1)|h_1|$.
 \textbf{Behelyettesítés:} $\Delta=1{,}25-(4-1)\cdot0{,}45$.
-\textbf{Számolva:} $\Delta=1{,}25-1{,}35=\mathbf{-0{,}1}<0$, a szem zárt, \textbf{nem alkalmas}.
-Konkrét eset számmal: $d_k=+1$, $d_{k-1}=+3$: $y_k=1{,}25+1{,}35=2{,}6>2{,}5$, a vevő $+3$-at dönt $+1$ helyett. Fordítva is: $d_k=+3$, $d_{k-1}=-3$: $y_k=3{,}75-1{,}35=2{,}4<2{,}5$, $+1$-et dönt.
-
-\smallskip
-\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}lcccc@{}}
-$d_k$ & $-3$ & $-1$ & $+1$ & $+3$\\\hline
-$y_k=1{,}25d_k\pm1{,}35$ (legrosszabb szomszéd) & $-5{,}1\ldots-2{,}4$ & $-2{,}6\ldots0{,}1$ & $-0{,}1\ldots2{,}6$ & $2{,}4\ldots5{,}1$\\
-helyes tartomány (küszöbök $0$, $\pm2{,}5$) & $<-2{,}5$ & $-2{,}5\ldots0$ & $0\ldots2{,}5$ & $>2{,}5$\\
-\end{tabular}\par
-Minden szint tartománya átlóg a szomszédba, ezért zárt a szem. Legfeljebb $L<1+\frac{1{,}25}{0{,}45}=3{,}78$, vagyis 3 szint férne el.
+\textbf{Számolva:} $\Delta=1{,}25-1{,}35=\mathbf{-0{,}1}<0$, \textbf{nem alkalmas} négyszintű rendszerre.\par
+\textbf{Írj mellé konkrét esetet:} $d_k=+1$, $d_{k-1}=+3$: $y_k=1{,}25+1{,}35=2{,}6>2{,}5$, a vevő $+3$-at dönt $+1$ helyett. Hány szint férne el? $L<1+\frac{1{,}25}{0{,}45}=3{,}78$, tehát legfeljebb 3.
 \end{resz}
 
 \begin{figyelj}\scriptsize
 \pont
-\item \textbf{A vizsgán ez történt:} a hallgató $2{,}6>2$-vel érvelt. A küszöb $2h_0=2{,}5$, mert a szintek $h_0$-szorosai. Itt a következtetés így is jó lett, de egy $2{,}4$-es mintánál már rosszul döntött volna.
-\item „Van-e áthallás?” és „okoz-e hibát?” két külön kérdés: b)-ben van áthallás, de nem okoz hibát.
-\item A 8B lap (1,15 és 0,25) ugyanerre a kérdésre „alkalmas”-t ad. A rajz ugyanaz, a válasz a számokon múlik.
+\item \textbf{A vizsgán ez történt:} a hallgató $2{,}6>2$-vel érvelt, pedig a küszöb $2h_0=2{,}5$. Itt a válasz így is jó lett, de egy $2{,}4$-es mintánál rosszul döntött volna.
+\item Ha a mintavételi fázis a lépcső szélére esik ($T$ egész többszöröse), a minta nem egyértelmű. Ezt írd le a megoldásba.
 \end{itemize}
 \end{figyelj}
 
-\begin{tipusok}{Mit vigyél tovább: lépcsős elemi jelnél mindig így}\scriptsize
-Olvasd le a mintavételi fázisnál $h_0$-t és $h_1$-et. Kétszintű döntés: hibátlan, ha $h_0>|h_1|$. $L$ szint: alkalmas, ha $h_0>(L-1)|h_1|$, vagyis $L<1+h_0/|h_1|$. A válasz mellé mindig írj egy konkrét legrosszabb esetet számmal és a $\pm2h_0$ küszöbbel. Ha a mintavételi fázis a lépcső szélére esik, a minta nem egyértelmű, ezt írd le.
-\end{tipusok}
-
-{\scriptsize\color{keret}Jelek ezen az oldalon: $T$ jelzési idő, $T_0$, $t_0$ a mintavétel fázisa, $h(t)$ elemi jel, $h_0$ főminta, $h_1$ áthallási minta, $d_k$ a $k$-adik szimbólum, $d_{k-1}$ az előző, $y_k$ vett minta, $L$ szintek száma, $\Delta$ legrosszabb tartalék. PAM: impulzus-amplitúdómoduláció. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
+{\scriptsize\color{keret}Jelek ezen az oldalon: $T$ jelzési idő, $T_0$, $t_0$ a mintavétel fázisa, $h(t)$ elemi jel, $s(t)$ a PAM jel, $k$ a rés sorszáma, $n$ egész szám, $h_0$ főminta, $h_1$ áthallási minta, $d_k$ a $k$-adik szimbólum, $d_{k-1}$ az előző, $y_k$ vett minta, $L$ szintek száma, $\Delta$ legrosszabb tartalék. PAM: impulzus-amplitúdómoduláció. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
 \end{oldal}

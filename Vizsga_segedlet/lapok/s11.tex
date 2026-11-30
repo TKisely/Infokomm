@@ -167,6 +167,28 @@ Mindkét keverésnél tolj el mindent $f_{KF}=18$~MHz-cel: felfelé (felső) vag
 \end{minipage}
 \end{resz}
 
+\begin{resz}{Miért van tükör, és miért abszolút érték a képletben?}\scriptsize
+\begin{minipage}[c]{.5\linewidth}\centering
+\begin{tikzpicture}[x=.13cm,y=.5cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (-14,0)--(32,0) node[below]{$f$};
+\draw (0,-.1)--(0,.1); \node[below] at (0,-.05){0};
+\draw[line width=1pt,cC] (7.5,0)--(7.5,2.5) node[above]{$f_o=7{,}5$};
+\draw[line width=1pt,cA] (25.5,0)--(25.5,1.1) node[above]{$f_v=25{,}5$};
+\draw[line width=1pt,cE,dashed] (-10.5,0)--(-10.5,1.1) node[left]{$-10{,}5$};
+\draw[line width=1pt,cE] (10.5,0)--(10.5,1.1); \node[cE,right] at (10.5,.8){$f_t=10{,}5$};
+\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}] (7.5,-.5)--(25.5,-.5) node[midway,below]{18};
+\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}] (-10.5,-.5)--(7.5,-.5) node[midway,below]{18};
+\draw[-{Stealth[length=3pt]},cE] (-10.5,1.2) to[bend left=22] node[pos=.3,above]{tükrözve} (10.3,1.2);
+\end{tikzpicture}\par
+{\bfseries 1. ábra:} alsó keverés. A tükör „papíron” $-10{,}5$-nél van, a valós jelnek ez a $+10{,}5$~MHz.
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}
+\textbf{Miért tükör?} A keverő kimenetén $|f-f_o|$ és $f+f_o$ is megjelenik, a KF-szűrő a 18~MHz-et engedi át. A $|f-f_o|=18$ két frekvenciára igaz: $f_o+18$-ra és $f_o-18$-ra. Az egyik a hasznos adó, a másik a tükör, az oszcillátor túloldalán, tőle ugyanannyira.\par
+\textbf{Miért abszolút érték?} Alsó keverésnél $f_o-18=-10{,}5$. Negatív frekvencia nincs: a valós jel $-10{,}5$ és $+10{,}5$~MHz-es összetevője ugyanaz, ezért a tükör $10{,}5$~MHz. A keverő összegén jut be: $10{,}5+7{,}5=18$.\par
+\textbf{Miért baj a nagy hangolási arány?} Az oszcillátort LC-kör hangolja, $f\propto1/\sqrt{LC}$. A $3$-szoros frekvenciaarányhoz $9$-szeres kapacitásarány kell, a felső keverés $1{,}29$-es arányához csak $1{,}65$-szörös.
+\end{minipage}
+\end{resz}
+
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
 \textbf{a) Felső keverés.} \textbf{Képlet:} $f_o=f_v+f_{KF}$.
 \textbf{Behelyettesítés:} $24+18$ és $36+18$.
@@ -188,7 +210,7 @@ A gond: a tükrök a sáv bejárása közben 12 és 0~MHz között mozognak, eze
 \end{itemize}
 \end{figyelj}
 
-{\scriptsize\color{keret}Jelek ezen az oldalon: $f$ frekvencia, $f_v$ vett frekvencia, $f_{\min}$, $f_{\max}$ a vételi sáv széle, $f_{KF}$ középfrekvencia, $f_o$ oszcillátorfrekvencia, $f_{o,\min}$, $f_{o,\max}$ a tartománya, $f_t$ tükörfrekvencia. KF: középfrekvencia. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik.\par}
+{\scriptsize\color{keret}Jelek ezen az oldalon: $f$ frekvencia, $f_v$ vett frekvencia, $f_{\min}$, $f_{\max}$ a vételi sáv széle, $f_{KF}$ középfrekvencia, $f_o$ oszcillátorfrekvencia, $f_{o,\min}$, $f_{o,\max}$ a tartománya, $f_t$ tükörfrekvencia, $L$, $C$ az oszcillátor tekercse és kondenzátora. KF: középfrekvencia. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik.\par}
 \end{oldal}
 
 \begin{oldal}{11}{műsorszórás (szupervevő, FM-sztereó, digitális TV)}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
@@ -231,6 +253,29 @@ a)~Rajzolja fel az FM-sztereó alapsávi, frekvenciatartománybeli képét! b)~M
 \end{minipage}\hfill
 \begin{minipage}[c]{.46\linewidth}
 A vevő a két jelet összeadja és kivonja: $L=\frac{M+S}{2}$, $R=\frac{M-S}{2}$. Ha az $S$ helyett $qS$ érkezik, írd be ezt a két képletbe, és bontsd fel $L$-re és $R$-re. Így látszik, mennyi jut a jobb jelből a bal hangszóróba.
+\end{minipage}
+\end{resz}
+
+\begin{resz}{Miért így épül fel a jel, és honnan jön a $9{,}5$~dB?}\scriptsize
+\begin{minipage}[c]{.44\linewidth}\centering
+\begin{tikzpicture}[font=\scriptsize,b/.style={draw,circle,inner sep=1pt,minimum size=5mm}]
+\node (M) at (0,.8) {$M=L+R$};
+\node (S) at (0,-.8) {$qS=q(L-R)$};
+\node[b] (p) at (2.3,.8) {$+$};
+\node[b] (m) at (2.3,-.8) {$-$};
+\draw[-{Stealth[length=3pt]}] (M)--(p); \draw[-{Stealth[length=3pt]}] (M.east)--(m);
+\draw[-{Stealth[length=3pt]}] (S.east)--(p); \draw[-{Stealth[length=3pt]}] (S)--(m);
+\node[right] (L) at (3.1,.8) {$L'=\frac{1+q}{2}L+\frac{1-q}{2}R$};
+\node[right] (R) at (3.1,-.8) {$R'=\frac{1-q}{2}L+\frac{1+q}{2}R$};
+\draw[-{Stealth[length=3pt]}] (p)--(L); \draw[-{Stealth[length=3pt]}] (m)--(R);
+\end{tikzpicture}\par
+{\bfseries 2. ábra:} a vevő mátrixa: összeadás és kivonás, majd felezés.
+\end{minipage}\hfill
+\begin{minipage}[c]{.53\linewidth}
+\textbf{Miért $M$ és $S$, és nem $L$ és $R$?} A régi mono vevő csak az alsó 15~kHz-et veszi. Ha ott $M=L+R$ van, a mono hallgató mindkét csatornát hallja. Ez a kompatibilitás.\par
+\textbf{Miért 19~kHz a pilot?} A 38~kHz-es segédvivőt elnyomják (DSB/SC). A vevő a pilot kétszerezésével állítja vissza, pontos fázisban.\par
+\textbf{Miért 20-as szorzó?} A csillapítás a jel \emph{amplitúdójára} hat, és az amplitúdóarányt $20\lg$ adja meg dB-ben.\par
+\textbf{Honnan $\frac{1+q}{1-q}$?} Szóljon csak a bal csatorna ($R=0$). A bal hangszóróba $\frac{1+q}{2}L$, a jobba $\frac{1-q}{2}L$ jut. A kettő aránya a csatornaelválasztás. Hibátlan vevőnél $q=1$, a jobb oldalon 0 szól.
 \end{minipage}
 \end{resz}
 

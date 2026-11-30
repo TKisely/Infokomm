@@ -154,6 +154,30 @@ GSM, FRF $=12$. A hívások átlagos tartási ideje 2~perc. Egy órában átlago
 Írd fel egymás alá: \textbf{(1)} csatornák a cellában (GSM): $N$. \textbf{(2)} megengedett forgalom ezekre (Erlang-B, $N$ és $P_B$ adott): $A$. \textbf{(3)} $A=\lambda h$-ból $\lambda$. A vonalszámot lefelé kerekítsd: tört csatorna nincs.
 \end{resz}
 
+\begin{resz}{Miért így? A csatornaszám és a grafikon leolvasása}\scriptsize
+\begin{minipage}[c]{.46\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize]
+\draw[black!15] (0,0) grid[xstep=5,ystep=1.211] (5,3);
+\draw[-{Stealth[length=4pt]}] (0,0)--(5.3,0) node[above left]{$A$ [Erl]};
+\draw[-{Stealth[length=4pt]}] (0,0)--(0,3.3) node[left]{$P_B$};
+\foreach \x/\l in {0/40,1.016/50,1.845/60,2.547/70,3.155/80,4.17/100,5/120}{\draw (\x,0)--(\x,-.07) node[below]{\l};}
+\foreach \y/\l in {0/0,1/1,2/10}{\node[left] at (0,1.211*\y){\ifcase\l\relax 0{,}1\,\%\or 1\,\%\else 10\,\%\fi};}
+\draw[black!50,thick] plot coordinates {(0.090,0.001) (0.180,0.198) (0.270,0.385) (0.361,0.565) (0.451,0.736) (0.541,0.899) (0.631,1.053) (0.721,1.198) (0.811,1.336) (0.901,1.465) (0.991,1.587) (1.082,1.700) (1.172,1.807) (1.262,1.906) (1.352,1.998) (1.442,2.084) (1.532,2.165) (1.622,2.239) (1.712,2.309) (1.803,2.373) (1.893,2.433) (1.983,2.489) (2.073,2.541) (2.163,2.590) (2.253,2.635) (2.343,2.678) (2.433,2.718) (2.524,2.755) (2.614,2.790) (2.704,2.823) (2.794,2.854) (2.884,2.883) (2.974,2.911) (3.064,2.937) (3.154,2.961) (3.245,2.985)}; \node[black!60,left] at (1.05,2.45){$N=60$};
+\draw[cA,line width=1.1pt] plot coordinates {(1.893,0.210) (1.983,0.427) (2.073,0.633) (2.163,0.826) (2.253,1.007) (2.343,1.176) (2.433,1.334) (2.524,1.480) (2.614,1.616) (2.704,1.741) (2.794,1.856) (2.884,1.962) (2.974,2.060) (3.064,2.149) (3.154,2.232) (3.245,2.307) (3.335,2.377) (3.425,2.441) (3.515,2.500) (3.605,2.554) (3.695,2.605) (3.785,2.652) (3.875,2.695) (3.966,2.736) (4.056,2.773) (4.146,2.809) (4.236,2.842) (4.326,2.872) (4.416,2.901) (4.506,2.929) (4.596,2.955) (4.687,2.979)}; \node[cA,left] at (2.6,1.95){$N=82$};
+\draw[black!50,thick] plot coordinates {(2.884,0.024) (2.974,0.274) (3.064,0.508) (3.154,0.728) (3.245,0.932) (3.335,1.121) (3.425,1.296) (3.515,1.457) (3.605,1.604) (3.695,1.739) (3.785,1.862) (3.875,1.974) (3.966,2.076) (4.056,2.169) (4.146,2.254) (4.236,2.331) (4.326,2.402) (4.416,2.466) (4.506,2.526) (4.596,2.580) (4.687,2.630) (4.777,2.676) (4.867,2.719) (4.957,2.759)}; \node[black!60,right] at (3.05,.25){$N=100$};
+\draw[cE,dashed,line width=.8pt] (0,1.211)--(2.361,1.211)--(2.361,0);
+\fill[cE] (2.361,1.211) circle (1.6pt); \node[cE,left] at (2.36,.45){$67{,}2$};
+\end{tikzpicture}\par
+{\bfseries 1. ábra:} Erlang-B, log-log. Vízszintesen az 1\,\%-tól a $N=82$ görbéig, onnan le: $A=67{,}2$~Erl.
+\end{minipage}\hfill
+\begin{minipage}[c]{.51\linewidth}
+\textbf{Miért 124 vivő?} 25~MHz-be $25/0{,}2=125$ darab 200~kHz-es sáv fér, ebből egyet védősávnak hagynak.\par
+\textbf{Miért szorzunk 8-cal és osztunk 12-vel?} Minden vivőn 8 időrés van, ez $8\cdot124=992$ beszédcsatorna. FRF $=12$ esetén ezeket 12 szomszédos cella osztja szét, hogy két azonos frekvenciájú cella ne legyen egymás mellett. Egy cellára $992/12=82{,}7$, tehát 82 jut.\par
+\textbf{Mit jelent az Erlang?} $A=\lambda h$ az egyszerre folyó hívások átlagos száma. 67,2~Erl: átlagosan 67 hívás megy egyszerre.\par
+\textbf{Miért nem $A=82$?} A hívások véletlenszerűen jönnek. Ha átlagosan mind a 82 csatorna foglalt lenne, nagyon sok hívás akadna el. 1\,\%-hoz tartalék kell: a csatornák kb. 82\,\%-a dolgozik átlagosan.
+\end{minipage}
+\end{resz}
+
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
 \textbf{(1) Csatornák egy cellában.} \textbf{Képlet:} $N=\dfrac{8N_v}{N_{FRF}}$. \textbf{Behelyettesítés:} $N=\dfrac{8\cdot124}{12}$. \textbf{Számolva:} $82{,}7$, vagyis $N=82$ csatorna (egy része jelzésre megy, ezt itt elhanyagoljuk).\par
 \textbf{(2) Megengedett forgalom.} A táblázatból (vagy a grafikonról): $N=82$, $P_B=1\,\%$ mellett $A=67{,}2$~Erl.\par
@@ -204,6 +228,31 @@ Egy nagy közüzemi szolgáltatónak 990 ezer ügyfele van. Az ügyfélszolgála
 \textbf{b) Évente.} \textbf{Behelyettesítés:} $0{,}0505\cdot3600\cdot24\cdot365=1{,}59\cdot10^6$ hívás/év, osztva 990\,000-rel. \textbf{Számolva:} kb. \textbf{1,6 hívás ügyfelenként évente}.\par
 \textbf{c) Foglaltság.} \textbf{Képlet:} $a=\dfrac{A(1-P_B)}{N}$. \textbf{Behelyettesítés:} $a=\dfrac{10{,}1\cdot0{,}999}{21}$. \textbf{Számolva:} $a=0{,}48$, vagyis kb. \textbf{48\,\%}.\par
 \textbf{d) A visszahívó.} Előbb az új blokkolás 17 munkatárssal, ugyanakkora forgalomra: $P_B(A=10{,}1,\ N=17)=1{,}4\,\%$ (rekurzióval, a táblázatban 17 vonalnál 1\,\%-hoz 9,65~Erl tartozik, tehát 10,1~Erl-nél kicsit több mint 1\,\%). A blokkolt hívások forgalma: \textbf{Képlet:} $A_v=\lambda P_Bh$. \textbf{Behelyettesítés:} $A_v=0{,}0505\cdot0{,}014\cdot200$. \textbf{Számolva:} $A_v=0{,}14$~Erl, a 18. munkatárs kb. \textbf{14\,\%}-ban foglalt.
+\end{resz}
+
+\begin{resz}{Miért így? A hívások útja és a blokkolás 17 munkatárssal}\scriptsize
+\begin{minipage}[c]{.5\linewidth}\centering
+\begin{tikzpicture}[font=\scriptsize,b/.style={draw,align=center,inner sep=2.5pt,minimum height=8mm},a/.style={-{Stealth[length=4pt]},line width=.7pt}]
+\node[b] (in) at (0,0) {hívások\\$\lambda=0{,}0505$ 1/s};
+\node[b,fill=cA!10] (k) at (3.4,.6) {17 munkatárs\\$A=10{,}1$ Erl};
+\node[b,fill=cE!10] (v) at (3.4,-.8) {18.: visszahív};
+\draw[a] (in.east)--node[above,sloped]{$1-P_B$}(k.west);
+\draw[a,cE] (in.east)--node[below,sloped]{$P_B=1{,}4\,\%$}(v.west);
+\node[right,align=left] at (v.east){$A_v=\lambda P_Bh$\\$=0{,}14$ Erl};
+\end{tikzpicture}\par
+{\bfseries 2. ábra:} a 17 munkatárs által elutasított hívások jutnak a 18.-hoz.
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}
+\textbf{Miért ez a foglaltság?} Egy munkatárs foglaltsága az idő az a része, amíg beszél. A ténylegesen kiszolgált forgalom $A(1-P_B)$ Erl, ez $N$ munkatárs között oszlik meg.\par
+\textbf{Miért $\lambda P_Bh$?} Másodpercenként $\lambda P_B$ hívás akad el, és mindegyik visszahívása $h$ ideig tart. A forgalom (Erl) mindig intenzitás szorozva tartási idővel.\par
+\textbf{Miért Erlang-B?} A hívót nem várakoztatják: aki nem kap munkatársat, elveszett hívás. Ez a veszteséges rendszer.
+\end{minipage}\par\smallskip
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{6pt}
+\textbf{A blokkolás $A=10{,}1$~Erl mellett (rekurzióval):}\quad\begin{tabular}[t]{@{}lccccccc@{}}
+$N$ & 15 & 16 & 17 & 18 & 19 & 20 & 21\\\hline
+$P_B$ [\%] & 3,85 & 2,37 & 1,39 & 0,77 & 0,41 & 0,21 & 0,10\\
+\end{tabular}\par
+Négy munkatárssal kevesebb tizennégyszeres blokkolást ad: a kiszolgálók számára a blokkolás nagyon érzékeny.
 \end{resz}
 
 \begin{figyelj}\scriptsize

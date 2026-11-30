@@ -119,11 +119,11 @@ Az ábrán két különböző GSM-szolgáltató (alfa és béta) hálózatának 
 \end{minipage}\hfill
 \begin{minipage}[c]{.38\linewidth}\centering
 \begin{tikzpicture}[font=\tiny,b/.style={draw,minimum width=.8cm,minimum height=.32cm,inner sep=1pt}]
-\foreach \n/\x/\y in {AuC/0/2.1,HLR$_\alpha$/.95/2.1,GMSC/1.9/1.4,VLR/0/.7,MSC/.95/.7,BSC/0/0,BTS/.95/0}{\node[b] at (\x,\y) {\n};}
-\node at (1.9,0) {MS-A1}; \node at (.95,-.45) {$\alpha$};
-\foreach \n/\x/\y in {AuC/4.2/2.1,HLR$_\beta$/3.25/2.1,GMSC/2.3/1.4,VLR/4.2/.7,MSC/3.25/.7,BSC/4.2/0,BTS/3.25/0}{\node[b] at (\x,\y) {\n};}
-\node at (2.3,0) {MS-A2}; \node at (3.25,-.45) {$\beta$};
-\draw[dashed] (2.1,-.5)--(2.1,2.4);
+\foreach \n/\x/\y in {AuC/0/2.1,HLR$_\alpha$/.95/2.1,GMSC/.475/1.4,VLR/0/.7,MSC/.95/.7,BSC/0/0,BTS/.95/0}{\node[b] at (\x,\y) {\n};}
+\node at (.95,-.5) {MS-A1}; \node at (0,-.5) {$\alpha$};
+\foreach \n/\x/\y in {HLR$_\beta$/2.75/2.1,AuC/3.7/2.1,GMSC/3.225/1.4,MSC/2.75/.7,VLR/3.7/.7,BTS/2.75/0,BSC/3.7/0}{\node[b] at (\x,\y) {\n};}
+\node at (2.75,-.5) {MS-A2}; \node at (3.7,-.5) {$\beta$};
+\draw[dashed] (1.85,-.7)--(1.85,2.4);
 \end{tikzpicture}
 {\tiny\color{keret} Egyszerűsített ábra, az EIR, SMSC és FNR elhagyva.\par}
 \end{minipage}
@@ -149,6 +149,33 @@ Az ábrán két különböző GSM-szolgáltató (alfa és béta) hálózatának 
 
 \begin{resz}{3. lépés: így indulj. Négy szabály, amely minden barangolós feladatot megold}\scriptsize
 \textbf{1.} A HLR és az AuC mindig az előfizető \emph{honi} hálózatában van. \textbf{2.} A VLR, MSC, BSC, BTS mindig ott van, ahol a készülék \emph{éppen tartózkodik}. \textbf{3.} Hívásnál a hívott HLR-jét kérdezik meg, az mondja meg, melyik VLR alatt van. \textbf{4.} A hívásindítás a hívó saját BTS-énél kezdődik.
+\end{resz}
+
+\begin{resz}{Miért így? A hívás útja lépésenként}\scriptsize
+\centering
+\begin{tikzpicture}[font=\scriptsize,b/.style={draw,align=center,inner sep=2pt,minimum height=6mm,minimum width=12mm},a/.style={-{Stealth[length=4pt]},line width=.7pt}]
+\node[b,fill=cA!8] (m1) at (0,0) {MS-A1};
+\node[b] (t1) at (1.9,0) {$\alpha$-BTS};
+\node[b] (c1) at (3.8,0) {$\alpha$-BSC};
+\node[b] (s1) at (5.7,0) {$\alpha$-MSC};
+\node[b,fill=cB!10] (h) at (5.7,1.5) {$\alpha$-HLR};
+\node[b] (s2) at (8.6,0) {$\beta$-MSC\\$\beta$-VLR};
+\node[b] (c2) at (10.5,0) {$\beta$-BSC};
+\node[b] (t2) at (12.4,0) {$\beta$-BTS};
+\node[b,fill=cA!8] (m2) at (14.3,0) {MS-A2};
+\node[b,fill=cB!10] (au) at (1.9,1.5) {$\alpha$-AuC};
+\draw[a] (m1)--node[below]{(a)}(t1); \draw[a] (t1)--(c1); \draw[a] (c1)--(s1);
+\draw[a] (s1.north west)--node[left]{(b) hol van?}(h.south west);
+\draw[a] (h.south east)--node[right]{$\beta$-VLR alatt}(s1.north east);
+\draw[a] (s1)--node[above]{hívás}(s2); \draw[a] (s2)--(c2); \draw[a] (c2)--(t2); \draw[a] (t2)--(m2);
+\draw[a,dashed,cE] (s2.north)|- node[pos=.75,above]{(c) helyzetfrissítés} (h.east);
+\draw[a,dashed] (au)--node[above]{(d) SIM-kulcs}(t1.north) ;
+\draw[dashed,black!50] (7.15,-.6)--(7.15,.35); \node[black!60] at (6.6,-.75){$\alpha$}; \node[black!60] at (7.7,-.75){$\beta$};
+\end{tikzpicture}\par\raggedright
+{\bfseries 1. ábra:} a hívás útja (folytonos nyíl) és a négy kérdés helye. A szaggatott vonaltól jobbra a $\beta$ hálózat.\par\smallskip
+\textbf{Miért a honi HLR?} MS-A2 telefonszáma az $\alpha$ hálózathoz tartozik. A hívó központ csak a számból tudja, hol keresse: az $\alpha$ HLR-ben. A HLR tárolja az előfizetést és azt, hogy most melyik VLR alatt van.\par
+\textbf{Miért kell a látogatott hálózat minden eleme a c)-hez?} A készülék helyét cellapontossággal a BTS és a BSC ismeri, a kapcsolást az MSC végzi, a látogatót a VLR jegyzi. A HLR csak annyit tud, melyik VLR alatt van.\par
+\textbf{Miért az AuC a d)?} A SIM titkos kulcsa csak két helyen van meg: a SIM-ben és a honi AuC-ben. Az azonosításhoz mindkettő ugyanazt számolja ki, és a hálózat összeveti.
 \end{resz}
 
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
@@ -231,6 +258,22 @@ $\hat b$ (jel1) & $-1$ & $+1$ & $+1$ & $-1$ & $+1$ & $(-1)$\\
 \textbf{Miért tűnik el a másik adó?} A második adó kódja $c_2=(+1,\ -1,\ -1,\ +1)$, és $\sum c_1c_2=1-1+1-1=0$: a két kód ortogonális, a bitidőre vett összegben a másik adó járuléka kiesik. Ezért lesz $|Z|$ mindig 4 (a saját bit kétszerese a két chipre).
 \end{resz}
 
+\begin{resz}{Az ábrába rajzolva: a vett jel1 és a jel1}\scriptsize
+\centering
+\begin{tikzpicture}[x=.62cm,y=.3cm,font=\scriptsize]
+\draw[black!30] (0,0)--(22,0); \node[left] at (0,0){vett jel1 $w$};
+\node[left] at (0,2){$+2$}; \node[left] at (0,-2){$-2$};
+\draw[thick,cA] (0,0)--(1,0)--(1,-2)--(2,-2)--(2,0)--(3,0)--(3,-2)--(4,-2)--(4,2)--(5,2)--(5,0)--(6,0)--(6,2)--(7,2)--(7,0)--(8,0)--(9,0)--(9,2)--(10,2)--(10,0)--(11,0)--(11,2)--(12,2)--(12,-2)--(13,-2)--(13,0)--(14,0)--(14,-2)--(15,-2)--(15,0)--(16,0)--(16,2)--(17,2)--(17,0)--(18,0)--(18,2)--(19,2)--(19,0)--(20,0)--(21,0)--(21,-2)--(22,-2);
+\draw[black!30] (0,-6)--(22,-6); \node[left] at (0,-6){jel1 $\hat b$};
+\node[left] at (0,-4.5){$+1$}; \node[left] at (0,-7.5){$-1$};
+\draw[thick,cE] (0,-7.5)--(4,-7.5)--(4,-4.5)--(12,-4.5)--(12,-7.5)--(16,-7.5)--(16,-4.5)--(20,-4.5)--(20,-7.5)--(22,-7.5);
+\foreach \k in {0,4,...,20}{\draw[dashed,cE!60] (\k,2.8)--(\k,-8.3);}
+\foreach \k/\z in {2/-4,6/+4,10/+4,14/-4,18/+4}{\node[fill=white,inner sep=1pt] at (\k,3.4) {$Z=\z$};}
+\end{tikzpicture}\par\raggedright
+{\bfseries 2. ábra:} a szorzat ($w=y\cdot c_1$, kék) és a bitidőnként összegzett, előjel szerint döntött jel1 (piros). A jel1 egy bitidőn át állandó.\par\smallskip
+\textbf{Miért szorzás?} $c_1\cdot c_1=1$ minden szeletben, ezért a saját adó jele $b_1c_1\cdot c_1=b_1$ lesz: a szorzás „visszacsomagolja” a bitet. A másik adóé $b_2c_2c_1$ marad, ez bitidőn belül előjelet vált, és az összegben kiesik. Logikai (XOR) művelet csak kétértékű jelre működne, az összeg viszont háromértékű.
+\end{resz}
+
 \begin{figyelj}\scriptsize
 \pont
 \item Ne a vett jel1 egyes szeleteiről dönts: sok helyen 0. A döntés a bitidőre vett összeg előjeléből jön.
@@ -240,5 +283,5 @@ $\hat b$ (jel1) & $-1$ & $+1$ & $+1$ & $-1$ & $+1$ & $(-1)$\\
 \end{itemize}
 \end{figyelj}
 
-{\scriptsize\color{keret}Jelek ezen az oldalon: $y$ a vett összegjel, $y_i$ az $i$-edik szelete, $c_1$, $c_2$ a két adó szórókódja, $c_{1,i}$ az $i$-edik eleme, $b_1$, $b_2$ a két adó bitje ($\pm1$), $w$ a vett jel1 (szorzat), $Z$ a szorzat összege egy bitidőre, $\hat b$ a visszaállított bit, $x_1$ az adó kimenete, $\operatorname{sgn}$ előjelfüggvény. CDMA: kódosztásos többszörös hozzáférés. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
+{\scriptsize\color{keret}Jelek ezen az oldalon: $y$ a vett összegjel, $y_i$ az $i$-edik szelete, $c_1$, $c_2$ a két adó szórókódja, $c_{1,i}$ az $i$-edik eleme, $b_1$, $b_2$ a két adó bitje ($\pm1$), $w$ a vett jel1 (szorzat), $Z$ a szorzat összege egy bitidőre, $\hat b$ a visszaállított bit, $x_1$ az adó kimenete, $\operatorname{sgn}$ előjelfüggvény, XOR kizáró vagy. CDMA: kódosztásos többszörös hozzáférés. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
 \end{oldal}

@@ -279,6 +279,29 @@ Mekkora nettó (a forrásnál érzékelhető) bitsebességre képes egy QAM-16 m
 \scriptsize Zöld: adat, piros: keresett. Minden nyílon egy képlet az 1.~oldalról. A $B=(1+\alpha)R_s$ képletet kell \emph{rendezni} $R_s$-re, ez a lépés csúszott el a vizsgán. A kód csak a végén jön be, mert a csatorna a kódolt biteket viszi.
 \end{resz}
 
+\begin{resz}{Miért $(1+\alpha)R_s$ a sáv, és miért $\ld M$ a bitek száma?}\scriptsize
+\begin{minipage}[c]{.52\linewidth}\centering
+\begin{tikzpicture}[x=.62cm,y=.55cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (-.3,0)--(8.6,0) node[below]{$f$};
+\draw[-{Stealth[length=4pt]}] (0,0)--(0,1.6);
+\draw[line width=1pt,cD] (0,1)--(1,1)--(2,0);
+\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}] (0,-.45)--(2,-.45) node[midway,below]{$(1+\alpha)\frac{R_s}{2}$};
+\node[cD] at (1.1,1.35){alapsáv};
+\draw[dashed,black!40] (5.5,0)--(5.5,1.4); \node[below] at (5.5,0){$f_v$};
+\draw[line width=1pt,cA] (3.5,0)--(4.5,1)--(6.5,1)--(7.5,0);
+\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}] (3.5,-.45)--(7.5,-.45) node[midway,below]{$B=(1+\alpha)R_s$};
+\node[cA] at (5.5,1.35){vivős (QAM)};
+\draw[-{Stealth[length=4pt]},black!60] (2.3,.6) to[bend left=20] node[above]{$\times$ vivő} (3.6,.6);
+\end{tikzpicture}\par
+{\bfseries 1. ábra:} az emelt koszinuszos spektrum alapsávban és a vivő körül ($\alpha=1$-nél a lejtő a teljes sáv).
+\end{minipage}\hfill
+\begin{minipage}[c]{.45\linewidth}
+\textbf{Sáv.} Az alapsávi jel spektruma $0$-tól $(1+\alpha)\frac{R_s}{2}$-ig tart (8. téma). A vivővel szorzás ezt a vivő \emph{mindkét} oldalára átteszi, ezért a vivős jel sávja kétszer akkora: $B=(1+\alpha)R_s$. Ezért kell itt $R_s=B/(1+\alpha)$, és nem $2B/(1+\alpha)$.\par
+\textbf{Bitek.} 16 pontot 4 bittel lehet megszámozni ($2^4=16$), így egy szimbólum 4 bitet visz: $\ld16=4$.\par
+\textbf{Kód.} 160 kódolt bitből 100 a hasznos, ezért a csatorna sebességének $100/160$ része jut a forrásnak.
+\end{minipage}
+\end{resz}
+
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
 \textbf{Feltevés:} $\alpha=1$ (100\,\%-os lekerekítés, ez a legnagyobb sávigény, így biztosan belefér a 20~MHz-be). Ezt a megoldás elejére le kell írni.\par\smallskip
 \textbf{1) Jelzési sebesség.} \textbf{Képlet:} $B=(1+\alpha)R_s$.
@@ -317,5 +340,5 @@ $v_{\text{nettó}}$ [Mbit/s] & 50 & 41,67 & 40 & 33,33 & 25\\
 Sáv $\to$ jelzési sebesség ($\div(1+\alpha)$, alapsávban még $\times2$) $\to$ bitsebesség ($\times\ld M$) $\to$ nettó ($\times k/n$, vagy RS-kódnál $\times188/204$) $\to$ csatornaszám ($\div$ egy csatorna sebessége, lefelé kerekítve). Visszafelé ugyanezek a lépések fordított művelettel.
 \end{tipusok}
 
-{\scriptsize\color{keret}Jelek ezen az oldalon: $M$ a pontok száma, $\ld M$ bit egy szimbólumban, $\alpha$ lekerekítés, $B$ a vivős jel sávszélessége, $R_s$ jelzési sebesség (szimbólum/s, baud), $T=1/R_s$ jelzési idő, $v_{\text{bruttó}}$ a csatornán menő kódolt bitsebesség, $v_{\text{nettó}}$ a hasznos bitsebesség, $n$ a kódszó hossza, $k$ a hasznos bitek száma egy kódszóban, $k/n$ kódsebesség. RS: Reed-Solomon-kód. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \VA{} mi döntjük el, \KE{} ezt kérdezik.\par}
+{\scriptsize\color{keret}Jelek ezen az oldalon: $f$ frekvencia, $f_v$ vivőfrekvencia, $M$ a pontok száma, $\ld M$ bit egy szimbólumban, $\alpha$ lekerekítés, $B$ a vivős jel sávszélessége, $R_s$ jelzési sebesség (szimbólum/s, baud), $T=1/R_s$ jelzési idő, $v_{\text{bruttó}}$ a csatornán menő kódolt bitsebesség, $v_{\text{nettó}}$ a hasznos bitsebesség, $n$ a kódszó hossza, $k$ a hasznos bitek száma egy kódszóban, $k/n$ kódsebesség. RS: Reed-Solomon-kód. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \VA{} mi döntjük el, \KE{} ezt kérdezik.\par}
 \end{oldal}

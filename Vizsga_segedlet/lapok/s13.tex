@@ -134,6 +134,35 @@ Egy VoIP-hívásban 16~kbit/s-os kodeket használunk, csomagonként egy 20~byte-
 A lánc: $v_s\to t_{sz}\to v_{cs}\to B_c$. Megvan $v_s$ és $l_{sz}$, ezért először a szegmens idejét számold: ebből jön a csomagsebesség. Csak utána add hozzá a fejrészt.
 \end{resz}
 
+\begin{resz}{Miért így? Mi megy át a hálózaton, és mikor}\scriptsize
+\begin{minipage}[c]{.5\linewidth}\centering
+\begin{tikzpicture}[font=\scriptsize]
+\draw[fill=cB!15] (0,0) rectangle (3.3,.55) node[midway]{fejrészek $l_f=66$ bájt};
+\draw[fill=cA!15] (3.3,0) rectangle (4.3,.55) node[midway]{$20$};
+\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}] (0,-.2)--(4.3,-.2) node[midway,below]{egy csomag: $86$ bájt $=688$ bit};
+\begin{scope}[yshift=-2.3cm]
+\draw[-{Stealth[length=4pt]}] (0,0)--(5.4,0) node[below]{$t$ [ms]};
+\foreach \k in {0,1,2,3,4}{\draw[fill=cA!15] (\k,.1) rectangle (\k+1,.45); \node[below] at (\k,0){\the\numexpr10*\k\relax};}
+\foreach \k in {1,2,3,4,5}{\draw[-{Stealth[length=3pt]},cE] (\k,.5)--(\k,.95);}
+\node[cE,above] at (3,.95){minden szegmens végén indul egy csomag};
+\end{scope}
+\end{tikzpicture}\par
+{\bfseries 1. ábra:} a csomag szerkezete ($n=1$), és a csomagok indulása.
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}
+\textbf{Miért $8l_{sz}=v_st_{sz}$?} A kodek $t_{sz}$ idő alatt $v_st_{sz}$ bitet állít elő, és ez éppen egy szegmens, $8l_{sz}$ bit. Ebből bármelyik harmadik kijön.\par
+\textbf{Miért $v_{cs}=1/(n\,t_{sz})$?} Egy csomag $n$ szegmenst vár meg, ez $n\,t_{sz}$ idő. Ennyi időnként indul egy csomag.\par
+\textbf{Miért kell a fejrész a sávba?} A hálózat a teljes csomagot viszi, nem csak a beszédet. Itt a 86 bájtból csak 20 a beszéd.
+\end{minipage}\par\smallskip
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{6pt}
+\textbf{Mit hoz a több szegmens?}\quad\begin{tabular}[t]{@{}lcccc@{}}
+$n$ & 1 & 2 & 3 & 4\\\hline
+$v_{cs}$ [csomag/s] & 100 & 50 & 33,3 & 25\\
+$B_c$ [kbit/s] & 68,8 & 42,4 & 33,6 & 29,2\\
+csomagolási késleltetés [ms] & 10 & 20 & 30 & 40\\
+\end{tabular}\quad A sáv csökken, a késleltetés nő: ez a c) válasza számokkal.
+\end{resz}
+
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
 \textbf{Szegmens ideje.} \textbf{Képlet:} $8\,l_{sz}=v_s\,t_{sz}$. \textbf{Rendezve:} $t_{sz}=\dfrac{8\,l_{sz}}{v_s}$. \textbf{Behelyettesítés:} $t_{sz}=\dfrac{8\cdot20}{16\,000}\un{s}$. \textbf{Számolva:} $t_{sz}=10$~ms.\par
 \textbf{a) Csomagsebesség.} \textbf{Képlet:} $v_{cs}=\dfrac{1}{n\,t_{sz}}$. \textbf{Behelyettesítés:} $v_{cs}=\dfrac{1}{1\cdot0{,}01\un{s}}$. \textbf{Számolva:} $v_{cs}=\mathbf{100}$~\textbf{csomag/s}.\par
@@ -149,7 +178,7 @@ A lánc: $v_s\to t_{sz}\to v_{cs}\to B_c$. Megvan $v_s$ és $l_{sz}$, ezért el�
 \end{itemize}
 \end{figyelj}
 
-{\scriptsize\color{keret}Jelek ezen az oldalon: $v_s$ kodek sebessége, $l_{sz}$ szegmens hossza, $t_{sz}$ szegmens ideje, $n$ szegmensek csomagonként, $l_f$ fejrészek, $v_{cs}$ csomagsebesség, $B_c$ hívásonkénti sávszélesség. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
+{\scriptsize\color{keret}Jelek ezen az oldalon: $v_s$ kodek sebessége, $l_{sz}$ szegmens hossza, $t_{sz}$ szegmens ideje, $n$ szegmensek csomagonként, $l_f$ fejrészek, $v_{cs}$ csomagsebesség, $B_c$ hívásonkénti sávszélesség, $t$ idő. Fajták: \AD{} a szövegből, \SZ{} az adatból számolva, \KE{} ezt kérdezik.\par}
 \end{oldal}
 
 \begin{oldal}{13}{VoIP: csomagok, sávszélesség, késleltetés}{4}{egy friss vizsgafeladat végigolvasva: a szövegtől a megoldásig}
@@ -183,6 +212,33 @@ Vállalati VoIP, G.711-változat: 10~ms-os beszédszegmensekből 80~byte-os adat
 Előbb nézd meg, egyezik-e az adat a kodekkel: $8\cdot80/0{,}01=64\,000$~bit/s, ez a G.711. Utána a csomag $n\,t_{sz}=20$~ms-onként indul, és $2\cdot80+47$ bájtos.
 \end{resz}
 
+\begin{resz}{Miért nő a késleltetés? Két és négy szegmens egymás alatt}\scriptsize
+\begin{minipage}[c]{.52\linewidth}\centering
+\begin{tikzpicture}[x=.95cm,font=\scriptsize]
+\draw[-{Stealth[length=4pt]}] (0,0)--(4.6,0) node[below]{$t$ [ms]};
+\foreach \k in {0,...,4}{\draw (\k,0)--(\k,-.08) node[below]{\the\numexpr10*\k\relax};}
+\foreach \k in {0,1,2,3}{\draw[fill=cA!15] (\k,1.05) rectangle (\k+1,1.35); \draw[fill=cA!15] (\k,.25) rectangle (\k+1,.55);}
+\node[left] at (0,1.2){$n=2$}; \node[left] at (0,.4){$n=4$};
+\draw[-{Stealth[length=3pt]},cE,line width=.8pt] (2,1.4)--(2,1.8); \draw[-{Stealth[length=3pt]},cE,line width=.8pt] (4,1.4)--(4,1.8);
+\draw[-{Stealth[length=3pt]},cE,line width=.8pt] (4,.6)--(4,.95);
+\draw[{Stealth[length=3pt]}-{Stealth[length=3pt]}] (0,1.95)--(2,1.95) node[midway,above]{20 ms várakozás};
+\fill (0.05,1.2) circle (1.2pt); \fill (0.05,.4) circle (1.2pt);
+\end{tikzpicture}\par
+{\bfseries 2. ábra:} piros nyíl: a csomag indul. Az első minta (pont) $n\,t_{sz}$ ideig vár.
+\end{minipage}\hfill
+\begin{minipage}[c]{.45\linewidth}
+\textbf{Miért?} A csomag csak akkor indulhat, ha az utolsó szegmense is elkészült. A csomag első mintája addig a küldőnél vár: $n=2$-nél 20~ms-ot, $n=4$-nél 40~ms-ot.\par
+\textbf{Miért csökken a sáv?} Ugyanannyi beszédhez kevesebb csomag, így kevesebb fejrész kell. A fejrész itt 47 bájt, a beszéd szegmensenként 80, ezért a nyereség kisebb, mint a 3. oldal feladatában.\par\smallskip
+\renewcommand{\arraystretch}{1.08}\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+$n$ & 1 & 2 & 4\\\hline
+$v_{cs}$ [csomag/s] & 100 & 50 & 25\\
+$B_c$ [kbit/s] & 101,6 & 82,8 & 73,4\\
+késleltetés [ms] & 10 & 20 & 40\\
+\end{tabular}
+\end{minipage}
+\end{resz}
+
 \begin{resz}{4. lépés: a megoldás, minden lépés indoklással}\scriptsize
 \textbf{Ellenőrzés.} \textbf{Képlet:} $v_s=\dfrac{8\,l_{sz}}{t_{sz}}$. \textbf{Behelyettesítés:} $v_s=\dfrac{8\cdot80}{0{,}01\un{s}}$. \textbf{Számolva:} $v_s=64$~kbit/s, valóban G.711.\par
 \textbf{a) Csomagsebesség.} \textbf{Képlet:} $v_{cs}=\dfrac{1}{n\,t_{sz}}$. \textbf{Behelyettesítés:} $v_{cs}=\dfrac{1}{2\cdot0{,}01\un{s}}$. \textbf{Számolva:} $v_{cs}=\mathbf{50}$~\textbf{csomag/s}.\par
@@ -202,5 +258,5 @@ Előbb nézd meg, egyezik-e az adat a kodekkel: $8\cdot80/0{,}01=64\,000$~bit/s,
 $8l_{sz}=v_st_{sz}$ (a hiányzó harmadik), $v_{cs}=1/(n\,t_{sz})$, $B_c=8(n\,l_{sz}+l_f)v_{cs}$, és a késleltetés $n\,t_{sz}$-vel nő. Ha $n$ változik, csak az utolsó kettőt számold újra.
 \end{tipusok}
 
-{\scriptsize\color{keret}Jelek ezen az oldalon: $v_s$ kodek sebessége, $l_{sz}$ szegmens hossza, $t_{sz}$ szegmens ideje, $n$ szegmensek csomagonként, $l_f$ fejrészek, $v_{cs}$ csomagsebesség, $B_c$ a VoIP-csatorna bitsebessége. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik, H: fejből kell tudni.\par}
+{\scriptsize\color{keret}Jelek ezen az oldalon: $v_s$ kodek sebessége, $l_{sz}$ szegmens hossza, $t_{sz}$ szegmens ideje, $n$ szegmensek csomagonként, $l_f$ fejrészek, $v_{cs}$ csomagsebesség, $B_c$ a VoIP-csatorna bitsebessége, $t$ idő. Fajták: \AD{} a szövegből, \KE{} ezt kérdezik, H: fejből kell tudni.\par}
 \end{oldal}
